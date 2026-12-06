@@ -9,3 +9,9 @@ GET {{Matchmaking.Api_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+POST http://localhost:5205/api/auth/register
+Content-Type: application/json
+Accept: application/json
+
+{ "username": "tavi", "email": "tavi@test.com", "password": "Parola123!" }
