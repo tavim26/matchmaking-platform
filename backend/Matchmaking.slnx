@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Matchmaking.Api/Matchmaking.Api.csproj" />
+    <Project Path="src/Matchmaking.Application/Matchmaking.Application.csproj" />
+    <Project Path="src/Matchmaking.Domain/Matchmaking.Domain.csproj" />
+    <Project Path="src/Matchmaking.Infrastructure/Matchmaking.Infrastructure.csproj" />
+  </Folder>
+</Solution>
