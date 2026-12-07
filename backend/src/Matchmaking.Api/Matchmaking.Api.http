@@ -11,5 +11,24 @@ Accept: application/json
 
 { "username": "tavi", "email": "tavi@test.com", "password": "Parola123!" }
 
-###
+### Login as admin, store the token in a variable
+POST http://localhost:5205/api/auth/login
+Content-Type: application/json
+
+{ "email": "admin@matchmaking.local", "password": "Admin123456*" }
+
+> {% client.global.set("adminToken", response.body.token); %}
+
+
+
+### Promote user1 to moderator (admin only)
+POST http://localhost:5205/api/admin/players/user1/moderator
+Authorization: Bearer {{adminToken}}
+
+
+### Same request without a token (expect 401)
+POST http://localhost:5205/api/admin/players/user1/moderator
+
+
+
 

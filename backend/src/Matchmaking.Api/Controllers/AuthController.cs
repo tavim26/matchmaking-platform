@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Matchmaking.Domain.Constants;
 using Matchmaking.Domain.Entities;
 using Matchmaking.Infrastructure.Identity;
 using Matchmaking.Infrastructure.Persistence;
@@ -31,12 +32,14 @@ public class AuthController(
     {
         var user = new ApplicationUser { UserName = request.Username, Email = request.Email };
 
-        // One transaction: either both the Identity user and the Player are saved, or neither
+        // One transaction: either the Identity user, its role and the Player are saved, or nothing
         await using var transaction = await db.Database.BeginTransactionAsync();
 
         var result = await userManager.CreateAsync(user, request.Password);
         if (!result.Succeeded)
             return BadRequest(result.Errors.Select(e => e.Description));
+
+        await userManager.AddToRoleAsync(user, Roles.Player);
 
         db.Players.Add(new Player
         {
@@ -50,6 +53,8 @@ public class AuthController(
 
         return Ok(new { user.Id, request.Username });
     }
+    
+    
 
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest request)

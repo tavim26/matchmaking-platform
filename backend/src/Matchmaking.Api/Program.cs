@@ -1,16 +1,32 @@
 using System.Text;
+using System.Text.Json.Serialization;
+using Matchmaking.Application.Abstractions;
+using Matchmaking.Application.Players;
+using Matchmaking.Application.Queue;
 using Matchmaking.Infrastructure.Identity;
 using Matchmaking.Infrastructure.Persistence;
+using Matchmaking.Infrastructure.Queue;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using StackExchange.Redis;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Database
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+builder.Services.AddScoped<IAppDbContext>(sp => sp.GetRequiredService<AppDbContext>());
+
+// Redis (one shared connection for the whole application)
+builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
+    ConnectionMultiplexer.Connect(builder.Configuration.GetConnectionString("Redis")!));
+
+// Application services
+builder.Services.AddScoped<IPlayerService, PlayerService>();
+builder.Services.AddScoped<IQueueService, QueueService>();
+builder.Services.AddSingleton<IMatchmakingQueue, RedisMatchmakingQueue>();
 
 // Identity (users, passwords, roles)
 builder.Services
@@ -21,9 +37,8 @@ builder.Services
     })
     .AddRoles<IdentityRole<Guid>>()
     .AddEntityFrameworkStores<AppDbContext>()
-    .AddSignInManager(); // needed for lockout after repeated failed logins
+    .AddSignInManager(); 
 
-// JWT settings: the key must come from user-secrets, never from Git
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>();
 if (jwt is null || Encoding.UTF8.GetByteCount(jwt.Key) < 32)
 {
@@ -51,10 +66,25 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
-builder.Services.AddControllers();
+builder.Services
+    .AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+// Create roles and the admin account on startup 
+using (var scope = app.Services.CreateScope())
+{
+    await IdentitySeeder.SeedAsync(
+        scope.ServiceProvider,
+        app.Configuration["Seed:AdminUsername"],
+        app.Configuration["Seed:AdminEmail"],
+        app.Configuration["Seed:AdminPassword"]);
+}
 
 if (app.Environment.IsDevelopment())
 {
@@ -67,7 +97,6 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-// Order matters: authentication first, then authorization
 app.UseAuthentication();
 app.UseAuthorization();
 
