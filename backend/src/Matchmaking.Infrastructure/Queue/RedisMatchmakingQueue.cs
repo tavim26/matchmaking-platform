@@ -38,6 +38,8 @@ public class RedisMatchmakingQueue(IConnectionMultiplexer redis) : IMatchmakingQ
 
         var member = playerId.ToString();
         var transaction = db.CreateTransaction();
+        // Abort if the player left or was matched since we read the mode
+        transaction.AddCondition(Condition.StringEqual(PlayerKey(playerId), storedMode));
 
         _ = transaction.KeyDeleteAsync(PlayerKey(playerId));
         _ = transaction.SortedSetRemoveAsync(RatingKey(mode), member);

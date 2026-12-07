@@ -34,20 +34,23 @@ public class PlayerService(IAppDbContext db) : IPlayerService
         }
 
         var totalCount = await query.CountAsync(cancellationToken);
+        
 
-        var players = await query
+        var allPlayers = db.Players;
+
+        // Rank is global (players with a higher rating + 1), not the position in the filtered list
+        var items = await query
             .OrderByDescending(p => p.Rating)
             .ThenBy(p => p.Username)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(p => new { p.Username, p.Rating })
+            .Select(p => new LeaderboardEntryDto(
+                allPlayers.Count(other => other.Rating > p.Rating) + 1,
+                p.Username,
+                p.Rating))
             .ToListAsync(cancellationToken);
 
-        var offset = (page - 1) * pageSize;
-        var items = players
-            .Select((p, index) => new LeaderboardEntryDto(offset + index + 1, p.Username, p.Rating))
-            .ToList();
-
         return new PagedResult<LeaderboardEntryDto>(items, page, pageSize, totalCount);
+
     }
 }
