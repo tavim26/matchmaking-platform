@@ -15,9 +15,6 @@ public class QueueController(IQueueService queueService) : ControllerBase
     [HttpPost("join")]
     public async Task<IActionResult> Join(JoinQueueRequest request, CancellationToken cancellationToken)
     {
-        if (!Enum.IsDefined(request.Mode))
-            return BadRequest(new { message = "Invalid game mode." });
-
         if (!TryGetPlayerId(out var playerId))
             return Unauthorized();
 

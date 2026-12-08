@@ -12,8 +12,18 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using StackExchange.Redis;
 using Microsoft.OpenApi;
+using FluentValidation;
+using Matchmaking.Api.Filters;
+using Matchmaking.Application.Auth;
+using Serilog;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Host.UseSerilog((context, services, config) => config
+    .ReadFrom.Configuration(context.Configuration)
+    .ReadFrom.Services(services)
+    .Enrich.FromLogContext()
+    .WriteTo.Console());
 
 // Database
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -28,6 +38,8 @@ builder.Services.AddSingleton<IConnectionMultiplexer>(_ =>
 builder.Services.AddScoped<IPlayerService, PlayerService>();
 builder.Services.AddScoped<IQueueService, QueueService>();
 builder.Services.AddSingleton<IMatchmakingQueue, RedisMatchmakingQueue>();
+builder.Services.AddScoped<IIdentityService, IdentityService>();
+builder.Services.AddValidatorsFromAssemblyContaining<RegisterRequestValidator>();
 
 // Identity (users, passwords, roles)
 builder.Services
@@ -65,10 +77,11 @@ builder.Services
             RoleClaimType = "role"
         };
     });
+
 builder.Services.AddAuthorization();
 
 builder.Services
-    .AddControllers()
+    .AddControllers(options => options.Filters.Add<ValidationFilter>())
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
@@ -100,6 +113,7 @@ builder.Services.AddOpenApi();builder.Services.AddOpenApi(options =>
 
 
 var app = builder.Build();
+app.UseSerilogRequestLogging();
 
 // Create roles and the admin account on startup 
 using (var scope = app.Services.CreateScope())
