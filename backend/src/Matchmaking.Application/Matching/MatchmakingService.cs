@@ -1,4 +1,5 @@
 using Matchmaking.Application.Abstractions;
+using Matchmaking.Application.Notifications;
 using Matchmaking.Application.Queue;
 using Matchmaking.Domain.Entities;
 using Matchmaking.Domain.Enums;
@@ -9,7 +10,8 @@ public class MatchmakingService(
     IMatchmakingQueue queue,
     IAppDbContext db,
     MatchFinder finder,
-    MatchmakingOptions options) : IMatchmakingService
+    MatchmakingOptions options,
+    IMatchNotifier notifier) : IMatchmakingService
 {
     public async Task<int> RunCycleAsync(GameMode mode, CancellationToken cancellationToken)
     {
@@ -34,13 +36,22 @@ public class MatchmakingService(
             {
                 db.Matches.Add(match);
                 await db.SaveChangesAsync(cancellationToken);
-                created++;
             }
             catch
             {
                 // Players are already out of the queue: give them back their place
                 await queue.RequeueAsync(players, mode);
                 throw;
+            }
+            
+            created++;
+            
+            // The match is saved; a failed notification must not undo it
+            foreach (var participant in match.Participants)
+            {
+                await notifier.MatchFoundAsync(
+                    participant.PlayerId,
+                    new MatchFoundDto(match.Id, mode, match.AcceptDeadline!.Value, participant.Team));
             }
         }
 
