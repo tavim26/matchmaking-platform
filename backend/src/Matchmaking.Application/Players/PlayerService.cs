@@ -1,4 +1,5 @@
 using Matchmaking.Application.Abstractions;
+using Matchmaking.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace Matchmaking.Application.Players;
@@ -52,5 +53,45 @@ public class PlayerService(IAppDbContext db) : IPlayerService
 
         return new PagedResult<LeaderboardEntryDto>(items, page, pageSize, totalCount);
 
+    }
+    
+    public async Task<PagedResult<MatchHistoryEntryDto>?> GetMatchHistoryAsync(string username, int page, int pageSize, CancellationToken cancellationToken)
+    {
+        page = Math.Max(page, 1);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+
+        var playerId = await db.Players
+            .AsNoTracking()
+            .Where(p => p.Username == username)
+            .Select(p => (Guid?)p.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (playerId is null)
+            return null;
+
+        var query = db.MatchParticipants
+            .AsNoTracking()
+            .Where(mp => mp.PlayerId == playerId && mp.Match.Status == MatchStatus.Completed);
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        var items = await query
+            .OrderByDescending(mp => mp.Match.CompletedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(mp => new MatchHistoryEntryDto(
+                mp.MatchId,
+                mp.Match.Mode,
+                mp.Match.CompletedAt ?? mp.Match.CreatedAt,
+                mp.Team == mp.Match.WinnerTeam,
+                mp.Team == Team.Team1 ? mp.Match.Team1Score ?? 0 : mp.Match.Team2Score ?? 0,
+                mp.Team == Team.Team1 ? mp.Match.Team2Score ?? 0 : mp.Match.Team1Score ?? 0,
+                db.RatingChanges
+                    .Where(r => r.MatchId == mp.MatchId && r.PlayerId == mp.PlayerId)
+                    .Select(r => (int?)(r.RatingAfter - r.RatingBefore))
+                    .FirstOrDefault()))
+            .ToListAsync(cancellationToken);
+
+        return new PagedResult<MatchHistoryEntryDto>(items, page, pageSize, totalCount);
     }
 }

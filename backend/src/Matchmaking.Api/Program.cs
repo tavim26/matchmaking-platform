@@ -87,7 +87,7 @@ builder.Services
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
 
-builder.Services.AddOpenApi();builder.Services.AddOpenApi(options =>
+builder.Services.AddOpenApi(options =>
 {
     // Adds the "Authorize" button to Swagger UI
     options.AddDocumentTransformer((document, _, _) =>
