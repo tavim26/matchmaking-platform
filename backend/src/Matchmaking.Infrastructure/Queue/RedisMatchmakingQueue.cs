@@ -1,3 +1,4 @@
+using Matchmaking.Application.Matching;
 using Matchmaking.Application.Queue;
 using Matchmaking.Domain.Enums;
 using StackExchange.Redis;
@@ -23,6 +24,25 @@ public class RedisMatchmakingQueue(IConnectionMultiplexer redis) : IMatchmakingQ
                                                                      redis.call('ZADD', @joinedKey, @joinedAt, @member)
                                                                      return 0
                                                                      """);
+    
+    // KEYS: rating set, joined set, then (queue key, match key) for every player
+    // ARGV: mode, match id, then every player id
+    private const string LockScript = """
+                                      local mode = ARGV[1]
+                                      local matchId = ARGV[2]
+                                      local count = #ARGV - 2
+                                      for i = 1, count do
+                                          if redis.call('GET', KEYS[1 + 2 * i]) ~= mode then return 0 end
+                                      end
+                                      for i = 1, count do
+                                          local member = ARGV[2 + i]
+                                          redis.call('DEL', KEYS[1 + 2 * i])
+                                          redis.call('ZREM', KEYS[1], member)
+                                          redis.call('ZREM', KEYS[2], member)
+                                          redis.call('SET', KEYS[2 + 2 * i], matchId)
+                                      end
+                                      return 1
+                                      """;
 
     public async Task<QueueJoinOutcome> TryJoinAsync(Guid playerId, GameMode mode, int rating)
     {
@@ -49,6 +69,7 @@ public class RedisMatchmakingQueue(IConnectionMultiplexer redis) : IMatchmakingQ
             _ => QueueJoinOutcome.AlreadyQueued
         };
     }
+    
 
     public async Task<bool> LeaveAsync(Guid playerId)
     {
@@ -69,6 +90,7 @@ public class RedisMatchmakingQueue(IConnectionMultiplexer redis) : IMatchmakingQ
 
         return await transaction.ExecuteAsync();
     }
+    
 
     public async Task<QueueStatusDto?> GetStatusAsync(Guid playerId)
     {
@@ -86,5 +108,62 @@ public class RedisMatchmakingQueue(IConnectionMultiplexer redis) : IMatchmakingQ
         var joinedAt = DateTimeOffset.FromUnixTimeMilliseconds((long)joinedAtMs.Value).UtcDateTime;
 
         return new QueueStatusDto(mode, joinedAt, (int)playersInQueue);
+    }
+    
+    
+    public async Task<IReadOnlyList<QueuedPlayer>> GetQueuedPlayersAsync(GameMode mode)
+    {
+        var db = redis.GetDatabase();
+
+        var ratingsTask = db.SortedSetRangeByRankWithScoresAsync(RatingKey(mode));
+        var joinedTask = db.SortedSetRangeByRankWithScoresAsync(JoinedKey(mode));
+
+        var ratings = await ratingsTask;
+        var joined = (await joinedTask).ToDictionary(e => e.Element.ToString(), e => e.Score);
+
+        // A player who left between the two reads is simply skipped
+        return ratings
+            .Where(r => joined.ContainsKey(r.Element.ToString()))
+            .Select(r => new QueuedPlayer(
+                Guid.Parse(r.Element.ToString()),
+                (int)r.Score,
+                DateTimeOffset.FromUnixTimeMilliseconds((long)joined[r.Element.ToString()]).UtcDateTime))
+            .ToList();
+    }
+
+    public async Task<bool> TryLockForMatchAsync(IReadOnlyCollection<Guid> playerIds, GameMode mode, Guid matchId)
+    {
+        var db = redis.GetDatabase();
+
+        var keys = new List<RedisKey> { RatingKey(mode), JoinedKey(mode) };
+        var args = new List<RedisValue> { mode.ToString(), matchId.ToString() };
+        foreach (var id in playerIds)
+        {
+            keys.Add(PlayerKey(id));
+            keys.Add(PlayerMatchKey(id));
+            args.Add(id.ToString());
+        }
+
+        var result = await db.ScriptEvaluateAsync(LockScript, keys.ToArray(), args.ToArray());
+        return (int)result == 1;
+    }
+
+    public async Task RequeueAsync(IReadOnlyCollection<QueuedPlayer> players, GameMode mode)
+    {
+        var db = redis.GetDatabase();
+        var transaction = db.CreateTransaction();
+
+        foreach (var player in players)
+        {
+            var member = player.PlayerId.ToString();
+            var joinedAt = new DateTimeOffset(player.JoinedAtUtc).ToUnixTimeMilliseconds();
+
+            _ = transaction.KeyDeleteAsync(PlayerMatchKey(player.PlayerId));
+            _ = transaction.StringSetAsync(PlayerKey(player.PlayerId), mode.ToString());
+            _ = transaction.SortedSetAddAsync(RatingKey(mode), member, player.Rating);
+            _ = transaction.SortedSetAddAsync(JoinedKey(mode), member, joinedAt);
+        }
+
+        await transaction.ExecuteAsync();
     }
 }

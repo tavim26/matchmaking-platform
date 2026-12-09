@@ -1,3 +1,4 @@
+using Matchmaking.Application.Matching;
 using Matchmaking.Domain.Enums;
 
 namespace Matchmaking.Application.Queue;
@@ -22,4 +23,17 @@ public interface IMatchmakingQueue
 
     // Returns null when the player is not in a queue
     Task<QueueStatusDto?> GetStatusAsync(Guid playerId);
+    
+    
+    // Snapshot of the waiting players of one mode
+    Task<IReadOnlyList<QueuedPlayer>> GetQueuedPlayersAsync(GameMode mode);
+    
+
+    // All-or-nothing: removes the players from the queue and marks them as in a match.
+    // Returns false if any of them is no longer queued for this mode.
+    Task<bool> TryLockForMatchAsync(IReadOnlyCollection<Guid> playerIds, GameMode mode, Guid matchId);
+
+    
+    // Puts players back in the queue keeping their original join time (priority)
+    Task RequeueAsync(IReadOnlyCollection<QueuedPlayer> players, GameMode mode);
 }

@@ -16,6 +16,9 @@ using FluentValidation;
 using Matchmaking.Api.Filters;
 using Matchmaking.Application.Auth;
 using Serilog;
+using Matchmaking.Api.Workers;
+using Matchmaking.Application.Matches;
+using Matchmaking.Application.Matching;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -40,6 +43,11 @@ builder.Services.AddScoped<IQueueService, QueueService>();
 builder.Services.AddSingleton<IMatchmakingQueue, RedisMatchmakingQueue>();
 builder.Services.AddScoped<IIdentityService, IdentityService>();
 builder.Services.AddValidatorsFromAssemblyContaining<RegisterRequestValidator>();
+builder.Services.AddScoped<IMatchService, MatchService>();
+builder.Services.AddScoped<IMatchmakingService, MatchmakingService>();
+builder.Services.AddSingleton(builder.Configuration.GetSection("Matchmaking").Get<MatchmakingOptions>() ?? new MatchmakingOptions());
+builder.Services.AddSingleton<MatchFinder>();
+builder.Services.AddHostedService<MatchmakingWorker>();
 
 // Identity (users, passwords, roles)
 builder.Services
