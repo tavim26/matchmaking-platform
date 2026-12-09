@@ -9,23 +9,45 @@ public class RedisMatchmakingQueue(IConnectionMultiplexer redis) : IMatchmakingQ
     private static string PlayerKey(Guid playerId) => $"queue:player:{playerId}";
     private static string RatingKey(GameMode mode) => $"queue:{mode}:rating";
     private static string JoinedKey(GameMode mode) => $"queue:{mode}:joined";
+    private static string PlayerMatchKey(Guid playerId) => $"player:{playerId}:match";
+    private static string PlayerPenaltyKey(Guid playerId) => $"player:{playerId}:penalty";
+    
+    
+    // Returns 0 = joined, 1 = already queued, 2 = in a match, 3 = penalized
+    private static readonly LuaScript JoinScript = LuaScript.Prepare("""
+                                                                     if redis.call('EXISTS', @queuedKey) == 1 then return 1 end
+                                                                     if redis.call('EXISTS', @matchKey) == 1 then return 2 end
+                                                                     if redis.call('EXISTS', @penaltyKey) == 1 then return 3 end
+                                                                     redis.call('SET', @queuedKey, @mode)
+                                                                     redis.call('ZADD', @ratingKey, @rating, @member)
+                                                                     redis.call('ZADD', @joinedKey, @joinedAt, @member)
+                                                                     return 0
+                                                                     """);
 
-    public async Task<bool> TryJoinAsync(Guid playerId, GameMode mode, int rating)
+    public async Task<QueueJoinOutcome> TryJoinAsync(Guid playerId, GameMode mode, int rating)
     {
         var db = redis.GetDatabase();
-        var member = playerId.ToString();
-        var joinedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
-        var transaction = db.CreateTransaction();
+        var result = await db.ScriptEvaluateAsync(JoinScript, new
+        {
+            queuedKey = (RedisKey)PlayerKey(playerId),
+            matchKey = (RedisKey)PlayerMatchKey(playerId),
+            penaltyKey = (RedisKey)PlayerPenaltyKey(playerId),
+            ratingKey = (RedisKey)RatingKey(mode),
+            joinedKey = (RedisKey)JoinedKey(mode),
+            mode = mode.ToString(),
+            rating,
+            member = playerId.ToString(),
+            joinedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()
+        });
 
-        // The transaction only runs if the player is not already queued
-        transaction.AddCondition(Condition.KeyNotExists(PlayerKey(playerId)));
-
-        _ = transaction.StringSetAsync(PlayerKey(playerId), mode.ToString());
-        _ = transaction.SortedSetAddAsync(RatingKey(mode), member, rating);
-        _ = transaction.SortedSetAddAsync(JoinedKey(mode), member, joinedAt);
-
-        return await transaction.ExecuteAsync();
+        return (int)result switch
+        {
+            0 => QueueJoinOutcome.Joined,
+            2 => QueueJoinOutcome.InMatch,
+            3 => QueueJoinOutcome.Penalized,
+            _ => QueueJoinOutcome.AlreadyQueued
+        };
     }
 
     public async Task<bool> LeaveAsync(Guid playerId)

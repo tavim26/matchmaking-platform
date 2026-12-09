@@ -6,21 +6,29 @@ namespace Matchmaking.Application.Queue;
 
 public class QueueService(IAppDbContext db, IMatchmakingQueue queue) : IQueueService
 {
-    public async Task<JoinQueueResult> JoinAsync(
-        Guid playerId, GameMode mode, CancellationToken cancellationToken)
+    public async Task<JoinQueueResult> JoinAsync(Guid playerId, GameMode mode, CancellationToken cancellationToken)
     {
-        // The rating comes from the database
-        var rating = await db.Players
+        // Rating and suspension come from the database
+        var player = await db.Players
             .AsNoTracking()
             .Where(p => p.Id == playerId)
-            .Select(p => (int?)p.Rating)
+            .Select(p => new { p.Rating, p.SuspendedUntil })
             .FirstOrDefaultAsync(cancellationToken);
 
-        if (rating is null)
+        if (player is null)
             return JoinQueueResult.PlayerNotFound;
 
-        var joined = await queue.TryJoinAsync(playerId, mode, rating.Value);
-        return joined ? JoinQueueResult.Joined : JoinQueueResult.AlreadyQueued;
+        if (player.SuspendedUntil > DateTime.UtcNow)
+            return JoinQueueResult.Suspended;
+
+        var outcome = await queue.TryJoinAsync(playerId, mode, player.Rating);
+        return outcome switch
+        {
+            QueueJoinOutcome.Joined => JoinQueueResult.Joined,
+            QueueJoinOutcome.InMatch => JoinQueueResult.InMatch,
+            QueueJoinOutcome.Penalized => JoinQueueResult.Penalized,
+            _ => JoinQueueResult.AlreadyQueued
+        };
     }
 
     public Task<bool> LeaveAsync(Guid playerId) => queue.LeaveAsync(playerId);
