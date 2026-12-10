@@ -57,6 +57,8 @@ builder.Services
 builder.Services.AddSingleton<IUserIdProvider, SubUserIdProvider>();
 builder.Services.AddSingleton<IMatchNotifier, SignalRMatchNotifier>();
 builder.Services.AddScoped<IMatchResultService, MatchResultService>();
+builder.Services.AddScoped<IMatchAcceptanceService, MatchAcceptanceService>();
+builder.Services.AddHostedService<AcceptanceExpiryWorker>();
 
 // Identity (users, passwords, roles)
 builder.Services

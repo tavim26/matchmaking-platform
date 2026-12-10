@@ -184,4 +184,19 @@ public class RedisMatchmakingQueue(IConnectionMultiplexer redis) : IMatchmakingQ
 
         await db.ScriptEvaluateAsync(ReleaseScript, keys, [matchId.ToString()]);
     }
+    
+    
+    public async Task PenalizeAsync(IReadOnlyCollection<Guid> playerIds, TimeSpan duration)
+    {
+        var db = redis.GetDatabase();
+        var transaction = db.CreateTransaction();
+
+        foreach (var id in playerIds)
+        {
+            _ = transaction.KeyDeleteAsync(PlayerMatchKey(id));
+            _ = transaction.StringSetAsync(PlayerPenaltyKey(id), "1", duration);
+        }
+
+        await transaction.ExecuteAsync();
+    }
 }

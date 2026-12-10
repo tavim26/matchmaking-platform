@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261209161404_AddPlayerSuspension";
+    public override string LastMigrationId => "20261210163258_AddQueueJoinedAtAndMatchReports";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -80,6 +80,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool?>("Accepted")
                     .HasColumnType("boolean");
 
+                b.Property<DateTime>("QueueJoinedAt")
+                    .HasColumnType("timestamp with time zone");
+
                 b.Property<int>("RatingAtStart")
                     .HasColumnType("integer");
 
@@ -93,6 +96,34 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("PlayerId");
 
                 b.ToTable("MatchParticipants");
+            });
+
+        modelBuilder.Entity("Matchmaking.Domain.Entities.MatchReport", b =>
+            {
+                b.Property<Guid>("MatchId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Team")
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("ReportedByPlayerId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Team1Score")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Team2Score")
+                    .HasColumnType("integer");
+
+                b.HasKey("MatchId", "Team");
+
+                b.HasIndex("ReportedByPlayerId");
+
+                b.ToTable("MatchReports");
             });
 
         modelBuilder.Entity("Matchmaking.Domain.Entities.Player", b =>
@@ -385,6 +416,25 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Player");
             });
 
+        modelBuilder.Entity("Matchmaking.Domain.Entities.MatchReport", b =>
+            {
+                b.HasOne("Matchmaking.Domain.Entities.Match", "Match")
+                    .WithMany("Reports")
+                    .HasForeignKey("MatchId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Matchmaking.Domain.Entities.Player", "ReportedBy")
+                    .WithMany()
+                    .HasForeignKey("ReportedByPlayerId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Match");
+
+                b.Navigation("ReportedBy");
+            });
+
         modelBuilder.Entity("Matchmaking.Domain.Entities.RatingChange", b =>
             {
                 b.HasOne("Matchmaking.Domain.Entities.Match", null)
@@ -454,6 +504,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Matchmaking.Domain.Entities.Match", b =>
             {
                 b.Navigation("Participants");
+
+                b.Navigation("Reports");
             });
 #pragma warning restore 612, 618
     }

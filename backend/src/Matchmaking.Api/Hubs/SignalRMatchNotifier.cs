@@ -25,6 +25,12 @@ public class SignalRMatchNotifier(
     public Task MatchDisputedAsync(Guid playerId, Guid matchId) =>
         SendAsync(playerId, MatchmakingHub.MatchDisputedEvent, new { matchId });
     
+    public Task MatchStartedAsync(Guid playerId, Guid matchId) =>
+        SendAsync(playerId, MatchmakingHub.MatchStartedEvent, new { matchId });
+
+    public Task MatchCancelledAsync(Guid playerId, MatchCancelledDto match) =>
+        SendAsync(playerId, MatchmakingHub.MatchCancelledEvent, match);
+    
     private async Task SendAsync(Guid playerId, string eventName, object payload)
     {
         try

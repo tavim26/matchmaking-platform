@@ -6,9 +6,13 @@ public record MatchFoundDto(Guid MatchId, GameMode Mode, DateTime AcceptDeadline
 
 public record MatchCancelledDto(Guid MatchId, bool Requeued, bool Penalized);
 
+public record MatchCompletedDto(Guid MatchId, int Team1Score, int Team2Score, Team WinnerTeam);
+
 public interface IMatchNotifier
 {
     Task MatchFoundAsync(Guid playerId, MatchFoundDto match);
     Task MatchStartedAsync(Guid playerId, Guid matchId);
     Task MatchCancelledAsync(Guid playerId, MatchCancelledDto match);
+    Task MatchCompletedAsync(Guid playerId, MatchCompletedDto result);
+    Task MatchDisputedAsync(Guid playerId, Guid matchId);
 }

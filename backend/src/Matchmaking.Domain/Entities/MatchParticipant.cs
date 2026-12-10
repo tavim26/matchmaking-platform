@@ -17,4 +17,7 @@ public class MatchParticipant
 
     // Snapshot used for team balancing and later for Elo
     public int RatingAtStart { get; set; }
+    
+    // When the player originally joined the queue, used to give priority after a cancelled match
+    public DateTime QueueJoinedAt { get; set; }
 }
