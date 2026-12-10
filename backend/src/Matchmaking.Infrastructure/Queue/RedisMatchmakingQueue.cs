@@ -43,6 +43,14 @@ public class RedisMatchmakingQueue(IConnectionMultiplexer redis) : IMatchmakingQ
                                       end
                                       return 1
                                       """;
+    
+    // KEYS: match key of every player. ARGV: match id
+    private const string ReleaseScript = """
+                                         for i = 1, #KEYS do
+                                             if redis.call('GET', KEYS[i]) == ARGV[1] then redis.call('DEL', KEYS[i]) end
+                                         end
+                                         return 1
+                                         """;
 
     public async Task<QueueJoinOutcome> TryJoinAsync(Guid playerId, GameMode mode, int rating)
     {
@@ -148,6 +156,7 @@ public class RedisMatchmakingQueue(IConnectionMultiplexer redis) : IMatchmakingQ
         return (int)result == 1;
     }
 
+    
     public async Task RequeueAsync(IReadOnlyCollection<QueuedPlayer> players, GameMode mode)
     {
         var db = redis.GetDatabase();
@@ -165,5 +174,14 @@ public class RedisMatchmakingQueue(IConnectionMultiplexer redis) : IMatchmakingQ
         }
 
         await transaction.ExecuteAsync();
+    }
+    
+    
+    public async Task ReleaseMatchLocksAsync(IReadOnlyCollection<Guid> playerIds, Guid matchId)
+    {
+        var db = redis.GetDatabase();
+        var keys = playerIds.Select(id => (RedisKey)PlayerMatchKey(id)).ToArray();
+
+        await db.ScriptEvaluateAsync(ReleaseScript, keys, [matchId.ToString()]);
     }
 }

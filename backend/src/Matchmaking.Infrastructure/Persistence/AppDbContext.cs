@@ -13,6 +13,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<Match> Matches => Set<Match>();
     public DbSet<MatchParticipant> MatchParticipants => Set<MatchParticipant>();
     public DbSet<RatingChange> RatingChanges => Set<RatingChange>();
+    public DbSet<MatchReport> MatchReports => Set<MatchReport>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -59,6 +60,21 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             e.HasIndex(r => new { r.PlayerId, r.MatchId }).IsUnique();
             e.HasOne<Player>().WithMany().HasForeignKey(r => r.PlayerId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Match>().WithMany().HasForeignKey(r => r.MatchId).OnDelete(DeleteBehavior.Cascade);
+        });
+        
+        modelBuilder.Entity<MatchReport>(e =>
+        {
+            // One report per team and match
+            e.HasKey(r => new { r.MatchId, r.Team });
+            e.Property(r => r.Team).HasConversion<string>().HasMaxLength(32);
+            e.HasOne(r => r.Match)
+                .WithMany(m => m.Reports)
+                .HasForeignKey(r => r.MatchId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(r => r.ReportedBy)
+                .WithMany()
+                .HasForeignKey(r => r.ReportedByPlayerId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

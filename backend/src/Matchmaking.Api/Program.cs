@@ -56,6 +56,7 @@ builder.Services
     .AddJsonProtocol(options => options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddSingleton<IUserIdProvider, SubUserIdProvider>();
 builder.Services.AddSingleton<IMatchNotifier, SignalRMatchNotifier>();
+builder.Services.AddScoped<IMatchResultService, MatchResultService>();
 
 // Identity (users, passwords, roles)
 builder.Services
