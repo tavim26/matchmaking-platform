@@ -10,6 +10,9 @@ namespace Matchmaking.Infrastructure.Persistence;
 public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options), IAppDbContext
 {
     public DbSet<Player> Players => Set<Player>();
+    public DbSet<Match> Matches => Set<Match>();
+    public DbSet<MatchParticipant> MatchParticipants => Set<MatchParticipant>();
+    public DbSet<RatingChange> RatingChanges => Set<RatingChange>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -23,6 +26,39 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             e.HasIndex(p => p.Rating); // speeds up leaderboard queries
             e.Property(p => p.Username).HasMaxLength(32);
             e.Property(p => p.Email).HasMaxLength(256);
+        });
+        
+        modelBuilder.Entity<Match>(e =>
+        {
+            e.Property(m => m.Mode).HasConversion<string>().HasMaxLength(32);
+            e.Property(m => m.Status).HasConversion<string>().HasMaxLength(32);
+            e.Property(m => m.WinnerTeam).HasConversion<string>().HasMaxLength(32);
+            e.HasIndex(m => m.Status);
+            e.HasMany(m => m.Participants)
+                .WithOne(p => p.Match)
+                .HasForeignKey(p => p.MatchId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<MatchParticipant>(e =>
+        {
+            e.HasKey(p => new { p.MatchId, p.PlayerId });
+            e.Property(p => p.Team).HasConversion<string>().HasMaxLength(32);
+            e.HasIndex(p => p.PlayerId);
+            e.HasOne(p => p.Player)
+                .WithMany()
+                .HasForeignKey(p => p.PlayerId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<RatingChange>(e =>
+        {
+            e.Property(r => r.Mode).HasConversion<string>().HasMaxLength(32);
+            e.HasIndex(r => new { r.PlayerId, r.CreatedAt });
+            // A player gets at most one rating change per match
+            e.HasIndex(r => new { r.PlayerId, r.MatchId }).IsUnique();
+            e.HasOne<Player>().WithMany().HasForeignKey(r => r.PlayerId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Match>().WithMany().HasForeignKey(r => r.MatchId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

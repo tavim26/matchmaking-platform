@@ -5,4 +5,7 @@
     <Project Path="src/Matchmaking.Domain/Matchmaking.Domain.csproj" />
     <Project Path="src/Matchmaking.Infrastructure/Matchmaking.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Matchmaking.UnitTests/Matchmaking.UnitTests.csproj" />
+  </Folder>
 </Solution>

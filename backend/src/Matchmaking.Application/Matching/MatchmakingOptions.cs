@@ -1,0 +1,17 @@
+namespace Matchmaking.Application.Matching;
+
+public class MatchmakingOptions
+{
+    public int BaseRatingWindow { get; init; } = 100;
+    public int WindowGrowthPerSecond { get; init; } = 10;
+    public int MaxRatingWindow { get; init; } = 1000;
+    
+    public int CycleIntervalSeconds { get; init; } = 3;
+    
+    public int AcceptTimeoutSeconds { get; init; } = 20;
+
+    public int WindowFor(TimeSpan waited) =>
+        (int)Math.Min(
+            BaseRatingWindow + Math.Max(waited.TotalSeconds, 0) * WindowGrowthPerSecond,
+            MaxRatingWindow);
+}

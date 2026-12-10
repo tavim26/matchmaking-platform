@@ -24,6 +24,9 @@ public class QueueController(IQueueService queueService) : ControllerBase
         {
             JoinQueueResult.Joined => Ok(new { message = "Joined the queue." }),
             JoinQueueResult.AlreadyQueued => Conflict(new { message = "You are already in the queue." }),
+            JoinQueueResult.InMatch => Conflict(new { message = "You are already in a match." }),
+            JoinQueueResult.Penalized => StatusCode(StatusCodes.Status429TooManyRequests, new { message = "You are temporarily penalized." }),
+            JoinQueueResult.Suspended => StatusCode(StatusCodes.Status403Forbidden, new { message = "Your account is suspended." }),
             _ => NotFound(new { message = "Player not found." })
         };
     }
@@ -39,6 +42,7 @@ public class QueueController(IQueueService queueService) : ControllerBase
             ? Ok(new { message = "Left the queue." })
             : Conflict(new { message = "You are not in the queue." });
     }
+    
 
     [HttpGet("status")]
     public async Task<IActionResult> Status()
@@ -52,7 +56,7 @@ public class QueueController(IQueueService queueService) : ControllerBase
             : Ok(status);
     }
 
+    
     // The player id is stored in the "sub" claim of the JWT
-    private bool TryGetPlayerId(out Guid playerId) =>
-        Guid.TryParse(User.FindFirst("sub")?.Value, out playerId);
+    private bool TryGetPlayerId(out Guid playerId) => Guid.TryParse(User.FindFirst("sub")?.Value, out playerId);
 }

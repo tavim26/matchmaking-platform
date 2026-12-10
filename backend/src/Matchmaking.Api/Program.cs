@@ -16,6 +16,12 @@ using FluentValidation;
 using Matchmaking.Api.Filters;
 using Matchmaking.Application.Auth;
 using Serilog;
+using Matchmaking.Api.Workers;
+using Matchmaking.Application.Matches;
+using Matchmaking.Application.Matching;
+using Matchmaking.Api.Hubs;
+using Matchmaking.Application.Notifications;
+using Microsoft.AspNetCore.SignalR;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -40,6 +46,16 @@ builder.Services.AddScoped<IQueueService, QueueService>();
 builder.Services.AddSingleton<IMatchmakingQueue, RedisMatchmakingQueue>();
 builder.Services.AddScoped<IIdentityService, IdentityService>();
 builder.Services.AddValidatorsFromAssemblyContaining<RegisterRequestValidator>();
+builder.Services.AddScoped<IMatchService, MatchService>();
+builder.Services.AddScoped<IMatchmakingService, MatchmakingService>();
+builder.Services.AddSingleton(builder.Configuration.GetSection("Matchmaking").Get<MatchmakingOptions>() ?? new MatchmakingOptions());
+builder.Services.AddSingleton<MatchFinder>();
+builder.Services.AddHostedService<MatchmakingWorker>();
+builder.Services
+    .AddSignalR()
+    .AddJsonProtocol(options => options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+builder.Services.AddSingleton<IUserIdProvider, SubUserIdProvider>();
+builder.Services.AddSingleton<IMatchNotifier, SignalRMatchNotifier>();
 
 // Identity (users, passwords, roles)
 builder.Services
@@ -68,6 +84,20 @@ builder.Services
     {
         // Keep claim names exactly as written in the token ("sub", "role", ...)
         options.MapInboundClaims = false;
+        
+        // Browsers cannot set headers on WebSockets, so the hub accepts the token in the query string
+        options.Events = new JwtBearerEvents
+        {
+            OnMessageReceived = context =>
+            {
+                var token = context.Request.Query["access_token"];
+                if (!string.IsNullOrEmpty(token) && context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+                    context.Token = token;
+
+                return Task.CompletedTask;
+            }
+        };
+        
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidIssuer = jwt.Issuer,
@@ -87,7 +117,7 @@ builder.Services
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
     });
 
-builder.Services.AddOpenApi();builder.Services.AddOpenApi(options =>
+builder.Services.AddOpenApi(options =>
 {
     // Adds the "Authorize" button to Swagger UI
     options.AddDocumentTransformer((document, _, _) =>
@@ -140,5 +170,6 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+app.MapHub<MatchmakingHub>("/hubs/matchmaking");
 
 app.Run();

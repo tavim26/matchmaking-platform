@@ -1,17 +1,39 @@
+using Matchmaking.Application.Matching;
 using Matchmaking.Domain.Enums;
 
 namespace Matchmaking.Application.Queue;
 
 public record QueueStatusDto(GameMode Mode, DateTime JoinedAtUtc, int PlayersInQueue);
 
+public enum QueueJoinOutcome
+{
+    Joined,
+    AlreadyQueued,
+    InMatch,
+    Penalized
+}
+
 public interface IMatchmakingQueue
 {
-    // Returns false when the player is already in a queue
-    Task<bool> TryJoinAsync(Guid playerId, GameMode mode, int rating);
+    // Atomically checks queue, match and penalty state, then enqueues the player
+    Task<QueueJoinOutcome> TryJoinAsync(Guid playerId, GameMode mode, int rating);
 
     // Returns false when the player was not in a queue
     Task<bool> LeaveAsync(Guid playerId);
 
     // Returns null when the player is not in a queue
     Task<QueueStatusDto?> GetStatusAsync(Guid playerId);
+    
+    
+    // Snapshot of the waiting players of one mode
+    Task<IReadOnlyList<QueuedPlayer>> GetQueuedPlayersAsync(GameMode mode);
+    
+
+    // All-or-nothing: removes the players from the queue and marks them as in a match.
+    // Returns false if any of them is no longer queued for this mode.
+    Task<bool> TryLockForMatchAsync(IReadOnlyCollection<Guid> playerIds, GameMode mode, Guid matchId);
+
+    
+    // Puts players back in the queue keeping their original join time (priority)
+    Task RequeueAsync(IReadOnlyCollection<QueuedPlayer> players, GameMode mode);
 }

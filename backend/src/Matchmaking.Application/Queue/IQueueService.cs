@@ -6,9 +6,11 @@ public enum JoinQueueResult
 {
     Joined,
     PlayerNotFound,
-    AlreadyQueued
+    AlreadyQueued,
+    InMatch,
+    Penalized,
+    Suspended
 }
-
 public interface IQueueService
 {
     Task<JoinQueueResult> JoinAsync(Guid playerId, GameMode mode, CancellationToken cancellationToken);
