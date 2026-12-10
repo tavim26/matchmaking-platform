@@ -6,8 +6,7 @@ public record MatchFoundDto(Guid MatchId, GameMode Mode, DateTime AcceptDeadline
 
 public record MatchCancelledDto(Guid MatchId, bool Requeued, bool Penalized);
 
-public record MatchCompletedDto(Guid MatchId, int Team1Score, int Team2Score, Team WinnerTeam);
-
+public record MatchCompletedDto(Guid MatchId, int Team1Score, int Team2Score, Team WinnerTeam, int RatingChange);
 public interface IMatchNotifier
 {
     Task MatchFoundAsync(Guid playerId, MatchFoundDto match);

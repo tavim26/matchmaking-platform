@@ -1,6 +1,7 @@
 using Matchmaking.Application.Abstractions;
 using Matchmaking.Application.Notifications;
 using Matchmaking.Application.Queue;
+using Matchmaking.Application.Rating;
 using Matchmaking.Domain.Entities;
 using Matchmaking.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -12,6 +13,7 @@ public class MatchResultService(
     IMatchmakingQueue queue,
     IMatchNotifier notifier) : IMatchResultService
 {
+    
     public async Task<ReportResult> ReportScoreAsync(
         Guid matchId, Guid playerId, ScoreRequest score, CancellationToken cancellationToken)
     {
@@ -124,11 +126,15 @@ public class MatchResultService(
     }
 
     // Closes the match only if it is still in the expected status, so it happens exactly once
+        // Closes the match only if it is still in the expected status, so it happens exactly once
     private async Task<bool> TryCompleteAsync(
         Guid matchId, MatchStatus from, int team1Score, int team2Score, CancellationToken cancellationToken)
     {
         var winner = team1Score > team2Score ? Team.Team1 : Team.Team2;
         var now = DateTime.UtcNow;
+
+        // The status change and the rating updates are committed together or not at all
+        await using var transaction = await db.BeginTransactionAsync(cancellationToken);
 
         var updated = await db.Matches
             .Where(m => m.Id == matchId && m.Status == from)
@@ -142,18 +148,83 @@ public class MatchResultService(
         if (updated == 0)
             return false;
 
-        var playerIds = await GetParticipantIdsAsync(matchId, cancellationToken);
+        var ratingChanges = await ApplyRatingsAsync(matchId, winner, cancellationToken);
+
+        await transaction.CommitAsync(cancellationToken);
 
         // A disputed match already freed its players when the dispute opened
         if (from == MatchStatus.InProgress)
-            await queue.ReleaseMatchLocksAsync(playerIds, matchId);
+            await queue.ReleaseMatchLocksAsync(ratingChanges.Keys.ToList(), matchId);
 
-        var result = new MatchCompletedDto(matchId, team1Score, team2Score, winner);
-        foreach (var id in playerIds)
-            await notifier.MatchCompletedAsync(id, result);
+        foreach (var (playerId, change) in ratingChanges)
+        {
+            await notifier.MatchCompletedAsync(
+                playerId, new MatchCompletedDto(matchId, team1Score, team2Score, winner, change));
+        }
 
         return true;
     }
+
+    // Elo update for every participant; returns the rating change per player
+    private async Task<Dictionary<Guid, int>> ApplyRatingsAsync(
+        Guid matchId, Team winner, CancellationToken cancellationToken)
+    {
+        var match = await db.Matches
+            .AsNoTracking()
+            .Where(m => m.Id == matchId)
+            .Select(m => new
+            {
+                m.Mode,
+                Participants = m.Participants
+                    .Select(p => new { p.PlayerId, p.Team, p.RatingAtStart })
+                    .ToList()
+            })
+            .FirstAsync(cancellationToken);
+
+        var team1 = match.Participants.Where(p => p.Team == Team.Team1).ToList();
+        var team2 = match.Participants.Where(p => p.Team == Team.Team2).ToList();
+
+        var elo = EloCalculator.Calculate(
+            team1.Average(p => p.RatingAtStart),
+            team2.Average(p => p.RatingAtStart),
+            winner);
+
+        var changes = new Dictionary<Guid, int>();
+        foreach (var p in team1)
+            changes[p.PlayerId] = elo.Team1Delta;
+        foreach (var p in team2)
+            changes[p.PlayerId] = elo.Team2Delta;
+
+        // Relative update, so a concurrent change to a player's rating is never overwritten
+        foreach (var group in changes.GroupBy(c => c.Value))
+        {
+            var ids = group.Select(c => c.Key).ToList();
+            var delta = group.Key;
+
+            await db.Players
+                .Where(p => ids.Contains(p.Id))
+                .ExecuteUpdateAsync(s => s.SetProperty(p => p.Rating, p => p.Rating + delta), cancellationToken);
+        }
+        
+        var allIds = changes.Keys.ToList();
+        var ratingsAfter = await db.Players
+            .AsNoTracking()
+            .Where(p => allIds.Contains(p.Id))
+            .ToDictionaryAsync(p => p.Id, p => p.Rating, cancellationToken);
+
+        db.RatingChanges.AddRange(changes.Select(c => new RatingChange
+        {
+            PlayerId = c.Key,
+            MatchId = matchId,
+            Mode = match.Mode,
+            RatingBefore = ratingsAfter[c.Key] - c.Value,
+            RatingAfter = ratingsAfter[c.Key]
+        }));
+        await db.SaveChangesAsync(cancellationToken);
+
+        return changes;
+    }
+    
 
     private Task<List<Guid>> GetParticipantIdsAsync(Guid matchId, CancellationToken cancellationToken) =>
         db.MatchParticipants

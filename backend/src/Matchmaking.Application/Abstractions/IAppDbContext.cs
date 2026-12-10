@@ -1,5 +1,6 @@
 using Matchmaking.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Matchmaking.Application.Abstractions;
 
@@ -12,4 +13,6 @@ public interface IAppDbContext
     DbSet<MatchReport> MatchReports { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+    
+    Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default);
 }

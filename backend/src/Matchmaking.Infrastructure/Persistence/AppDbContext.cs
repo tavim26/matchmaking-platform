@@ -4,6 +4,7 @@ using Matchmaking.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Matchmaking.Infrastructure.Persistence;
 
@@ -14,6 +15,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<MatchParticipant> MatchParticipants => Set<MatchParticipant>();
     public DbSet<RatingChange> RatingChanges => Set<RatingChange>();
     public DbSet<MatchReport> MatchReports => Set<MatchReport>();
+    
+    public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default) =>
+        Database.BeginTransactionAsync(cancellationToken);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
