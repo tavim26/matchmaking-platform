@@ -18,7 +18,44 @@ public class PlayerService(IAppDbContext db) : IPlayerService
         // Rank = number of players with a strictly higher rating, plus one
         var rank = await db.Players.CountAsync(p => p.Rating > player.Rating, cancellationToken) + 1;
 
-        return new PlayerProfileDto(player.Id, player.Username, player.Rating, rank, player.CreatedAt);
+        var completed = db.MatchParticipants
+            .AsNoTracking()
+            .Where(mp => mp.PlayerId == player.Id && mp.Match.Status == MatchStatus.Completed);
+
+        var played = await completed.CountAsync(cancellationToken);
+        var wins = await completed.CountAsync(mp => mp.Team == mp.Match.WinnerTeam, cancellationToken);
+        var winRate = played == 0 ? 0 : Math.Round(wins * 100.0 / played, 1);
+
+        return new PlayerProfileDto(
+            player.Id, player.Username, player.Rating, rank, player.CreatedAt, played, wins, winRate);
+    }
+    
+    
+    public async Task<IReadOnlyList<RatingPointDto>?> GetRatingHistoryAsync(
+        string username, int limit, CancellationToken cancellationToken)
+    {
+        limit = Math.Clamp(limit, 1, 500);
+
+        var playerId = await db.Players
+            .AsNoTracking()
+            .Where(p => p.Username == username)
+            .Select(p => (Guid?)p.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (playerId is null)
+            return null;
+
+        // Take the latest points, then flip them so the chart reads left to right
+        var points = await db.RatingChanges
+            .AsNoTracking()
+            .Where(r => r.PlayerId == playerId)
+            .OrderByDescending(r => r.CreatedAt)
+            .Take(limit)
+            .Select(r => new RatingPointDto(r.CreatedAt, r.RatingAfter, r.RatingAfter - r.RatingBefore, r.Mode))
+            .ToListAsync(cancellationToken);
+
+        points.Reverse();
+        return points;
     }
 
     public async Task<PagedResult<LeaderboardEntryDto>> GetLeaderboardAsync(int page, int pageSize, string? search, CancellationToken cancellationToken)

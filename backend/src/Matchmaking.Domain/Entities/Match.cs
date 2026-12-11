@@ -15,4 +15,6 @@ public class Match
     public Team? WinnerTeam { get; set; }
 
     public List<MatchParticipant> Participants { get; set; } = [];
+    
+    public List<MatchReport> Reports { get; set; } = [];
 }

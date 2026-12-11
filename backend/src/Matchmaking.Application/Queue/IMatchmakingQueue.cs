@@ -34,6 +34,14 @@ public interface IMatchmakingQueue
     Task<bool> TryLockForMatchAsync(IReadOnlyCollection<Guid> playerIds, GameMode mode, Guid matchId);
 
     
-    // Puts players back in the queue keeping their original join time (priority)
+    // Puts players back in the queue keeping their original join time 
     Task RequeueAsync(IReadOnlyCollection<QueuedPlayer> players, GameMode mode);
+    
+    
+    // Frees the match lock of the given players, but only where it still points to this match
+    Task ReleaseMatchLocksAsync(IReadOnlyCollection<Guid> playerIds, Guid matchId);
+    
+    
+    // Frees the players match lock and blocks them from queueing for the given time
+    Task PenalizeAsync(IReadOnlyCollection<Guid> playerIds, TimeSpan duration);
 }

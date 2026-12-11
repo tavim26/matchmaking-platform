@@ -21,6 +21,7 @@ using Matchmaking.Application.Matches;
 using Matchmaking.Application.Matching;
 using Matchmaking.Api.Hubs;
 using Matchmaking.Application.Notifications;
+using Matchmaking.Application.Seasons;
 using Microsoft.AspNetCore.SignalR;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -56,6 +57,10 @@ builder.Services
     .AddJsonProtocol(options => options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 builder.Services.AddSingleton<IUserIdProvider, SubUserIdProvider>();
 builder.Services.AddSingleton<IMatchNotifier, SignalRMatchNotifier>();
+builder.Services.AddScoped<IMatchResultService, MatchResultService>();
+builder.Services.AddScoped<IMatchAcceptanceService, MatchAcceptanceService>();
+builder.Services.AddHostedService<AcceptanceExpiryWorker>();
+builder.Services.AddScoped<ISeasonService, SeasonService>();
 
 // Identity (users, passwords, roles)
 builder.Services

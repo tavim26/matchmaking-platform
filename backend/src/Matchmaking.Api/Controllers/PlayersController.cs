@@ -15,6 +15,17 @@ public class PlayersController(IPlayerService playerService) : ControllerBase
         return profile is null ? NotFound(new { message = "Player not found." }) : Ok(profile);
     }
     
+    
+    [HttpGet("{username}/rating-history")]
+    public async Task<IActionResult> GetRatingHistory(
+        string username,
+        [FromQuery] int limit = 100,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await playerService.GetRatingHistoryAsync(username, limit, cancellationToken);
+        return result is null ? NotFound(new { message = "Player not found." }) : Ok(result);
+    }
+    
 
     [HttpGet("leaderboard")]
     public async Task<IActionResult> GetLeaderboard(

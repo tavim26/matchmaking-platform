@@ -76,6 +76,7 @@ public class MatchmakingService(
         MatchId = match.Id,
         PlayerId = player.PlayerId,
         Team = team,
-        RatingAtStart = player.Rating
+        RatingAtStart = player.Rating,
+        QueueJoinedAt = player.JoinedAtUtc
     };
 }

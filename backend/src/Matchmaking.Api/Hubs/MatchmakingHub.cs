@@ -10,6 +10,14 @@ namespace Matchmaking.Api.Hubs;
 public class MatchmakingHub(IMatchService matchService) : Hub
 {
     public const string MatchFoundEvent = "MatchFound";
+    
+    public const string MatchStartedEvent = "MatchStarted";
+    
+    public const string MatchCancelledEvent = "MatchCancelled";
+    
+    public const string MatchCompletedEvent = "MatchCompleted";
+    
+    public const string MatchDisputedEvent = "MatchDisputed";
 
     public override async Task OnConnectedAsync()
     {
@@ -27,4 +35,6 @@ public class MatchmakingHub(IMatchService matchService) : Hub
 
         await base.OnConnectedAsync();
     }
+    
+    
 }

@@ -4,6 +4,7 @@ using Matchmaking.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Matchmaking.Infrastructure.Persistence;
 
@@ -13,6 +14,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<Match> Matches => Set<Match>();
     public DbSet<MatchParticipant> MatchParticipants => Set<MatchParticipant>();
     public DbSet<RatingChange> RatingChanges => Set<RatingChange>();
+    public DbSet<MatchReport> MatchReports => Set<MatchReport>();
+    public DbSet<Season> Seasons => Set<Season>();
+    
+    public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default) =>
+        Database.BeginTransactionAsync(cancellationToken);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -59,6 +65,28 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             e.HasIndex(r => new { r.PlayerId, r.MatchId }).IsUnique();
             e.HasOne<Player>().WithMany().HasForeignKey(r => r.PlayerId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<Match>().WithMany().HasForeignKey(r => r.MatchId).OnDelete(DeleteBehavior.Cascade);
+        });
+        
+        modelBuilder.Entity<MatchReport>(e =>
+        {
+            // One report per team and match
+            e.HasKey(r => new { r.MatchId, r.Team });
+            e.Property(r => r.Team).HasConversion<string>().HasMaxLength(32);
+            e.HasOne(r => r.Match)
+                .WithMany(m => m.Reports)
+                .HasForeignKey(r => r.MatchId)
+                .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(r => r.ReportedBy)
+                .WithMany()
+                .HasForeignKey(r => r.ReportedByPlayerId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+        
+        modelBuilder.Entity<Season>(e =>
+        {
+            e.Property(s => s.Name).HasMaxLength(64);
+            e.HasIndex(s => s.Name).IsUnique();
+            e.HasIndex(s => s.StartsAt);
         });
     }
 }
