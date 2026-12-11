@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261211185900_AddSeasons";
+    public override string LastMigrationId => "20261211195313_AddPlayerReports";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -162,6 +162,48 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Players");
+            });
+
+        modelBuilder.Entity("Matchmaking.Domain.Entities.PlayerReport", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Category")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<Guid>("MatchId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ReportedPlayerId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ReporterId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("MatchId");
+
+                b.HasIndex("ReportedPlayerId", "CreatedAt");
+
+                b.HasIndex("ReporterId", "CreatedAt");
+
+                b.HasIndex("ReporterId", "ReportedPlayerId", "MatchId")
+                    .IsUnique();
+
+                b.ToTable("PlayerReports");
             });
 
         modelBuilder.Entity("Matchmaking.Domain.Entities.RatingChange", b =>
@@ -460,6 +502,33 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Match");
 
                 b.Navigation("ReportedBy");
+            });
+
+        modelBuilder.Entity("Matchmaking.Domain.Entities.PlayerReport", b =>
+            {
+                b.HasOne("Matchmaking.Domain.Entities.Match", "Match")
+                    .WithMany()
+                    .HasForeignKey("MatchId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Matchmaking.Domain.Entities.Player", "ReportedPlayer")
+                    .WithMany()
+                    .HasForeignKey("ReportedPlayerId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Matchmaking.Domain.Entities.Player", "Reporter")
+                    .WithMany()
+                    .HasForeignKey("ReporterId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Match");
+
+                b.Navigation("ReportedPlayer");
+
+                b.Navigation("Reporter");
             });
 
         modelBuilder.Entity("Matchmaking.Domain.Entities.RatingChange", b =>

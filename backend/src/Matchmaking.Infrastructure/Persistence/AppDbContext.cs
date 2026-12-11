@@ -16,6 +16,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<RatingChange> RatingChanges => Set<RatingChange>();
     public DbSet<MatchReport> MatchReports => Set<MatchReport>();
     public DbSet<Season> Seasons => Set<Season>();
+    public DbSet<PlayerReport> PlayerReports => Set<PlayerReport>();
     
     public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default) =>
         Database.BeginTransactionAsync(cancellationToken);
@@ -87,6 +88,25 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             e.Property(s => s.Name).HasMaxLength(64);
             e.HasIndex(s => s.Name).IsUnique();
             e.HasIndex(s => s.StartsAt);
+        });
+        
+        modelBuilder.Entity<PlayerReport>(e =>
+        {
+            e.Property(r => r.Category).HasConversion<string>().HasMaxLength(32);
+            e.Property(r => r.Description).HasMaxLength(500);
+
+            // A player can report another player once per match
+            e.HasIndex(r => new { r.ReporterId, r.ReportedPlayerId, r.MatchId }).IsUnique();
+            // Daily limit check and, in the next step, the moderation threshold
+            e.HasIndex(r => new { r.ReporterId, r.CreatedAt });
+            e.HasIndex(r => new { r.ReportedPlayerId, r.CreatedAt });
+
+            e.HasOne(r => r.Reporter).WithMany().HasForeignKey(r => r.ReporterId)
+                .OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(r => r.ReportedPlayer).WithMany().HasForeignKey(r => r.ReportedPlayerId)
+                .OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(r => r.Match).WithMany().HasForeignKey(r => r.MatchId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

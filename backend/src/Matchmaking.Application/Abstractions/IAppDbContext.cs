@@ -12,6 +12,7 @@ public interface IAppDbContext
     DbSet<RatingChange> RatingChanges { get; }
     DbSet<MatchReport> MatchReports { get; }
     DbSet<Season> Seasons { get; }
+    DbSet<PlayerReport> PlayerReports { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     

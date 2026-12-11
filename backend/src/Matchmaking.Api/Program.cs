@@ -20,6 +20,7 @@ using Matchmaking.Api.Workers;
 using Matchmaking.Application.Matches;
 using Matchmaking.Application.Matching;
 using Matchmaking.Api.Hubs;
+using Matchmaking.Application.Moderation;
 using Matchmaking.Application.Notifications;
 using Matchmaking.Application.Seasons;
 using Microsoft.AspNetCore.SignalR;
@@ -61,6 +62,8 @@ builder.Services.AddScoped<IMatchResultService, MatchResultService>();
 builder.Services.AddScoped<IMatchAcceptanceService, MatchAcceptanceService>();
 builder.Services.AddHostedService<AcceptanceExpiryWorker>();
 builder.Services.AddScoped<ISeasonService, SeasonService>();
+builder.Services.AddSingleton(builder.Configuration.GetSection("Moderation").Get<ModerationOptions>() ?? new ModerationOptions());
+builder.Services.AddScoped<IReportService, ReportService>();
 
 // Identity (users, passwords, roles)
 builder.Services
