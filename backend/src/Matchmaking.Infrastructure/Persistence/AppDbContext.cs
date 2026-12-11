@@ -15,6 +15,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<MatchParticipant> MatchParticipants => Set<MatchParticipant>();
     public DbSet<RatingChange> RatingChanges => Set<RatingChange>();
     public DbSet<MatchReport> MatchReports => Set<MatchReport>();
+    public DbSet<Season> Seasons => Set<Season>();
     
     public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default) =>
         Database.BeginTransactionAsync(cancellationToken);
@@ -79,6 +80,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
                 .WithMany()
                 .HasForeignKey(r => r.ReportedByPlayerId)
                 .OnDelete(DeleteBehavior.Restrict);
+        });
+        
+        modelBuilder.Entity<Season>(e =>
+        {
+            e.Property(s => s.Name).HasMaxLength(64);
+            e.HasIndex(s => s.Name).IsUnique();
+            e.HasIndex(s => s.StartsAt);
         });
     }
 }
