@@ -16,7 +16,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261211185900_AddSeasons";
+    public override string LastMigrationId => "20261212153607_AddModeration";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -126,6 +126,43 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("MatchReports");
             });
 
+        modelBuilder.Entity("Matchmaking.Domain.Entities.ModerationCase", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("PlayerId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("ReportsFrom")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime?>("ResolvedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid?>("ResolvedById")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PlayerId")
+                    .IsUnique()
+                    .HasFilter("\"Status\" = 'Open'");
+
+                b.HasIndex("Status", "CreatedAt");
+
+                b.ToTable("ModerationCases");
+            });
+
         modelBuilder.Entity("Matchmaking.Domain.Entities.Player", b =>
             {
                 b.Property<Guid>("Id")
@@ -139,6 +176,9 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(256)
                     .HasColumnType("character varying(256)");
+
+                b.Property<bool>("IsBanned")
+                    .HasColumnType("boolean");
 
                 b.Property<int>("Rating")
                     .HasColumnType("integer");
@@ -162,6 +202,48 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Players");
+            });
+
+        modelBuilder.Entity("Matchmaking.Domain.Entities.PlayerReport", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Category")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<Guid>("MatchId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ReportedPlayerId")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("ReporterId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("MatchId");
+
+                b.HasIndex("ReportedPlayerId", "CreatedAt");
+
+                b.HasIndex("ReporterId", "CreatedAt");
+
+                b.HasIndex("ReporterId", "ReportedPlayerId", "MatchId")
+                    .IsUnique();
+
+                b.ToTable("PlayerReports");
             });
 
         modelBuilder.Entity("Matchmaking.Domain.Entities.RatingChange", b =>
@@ -200,6 +282,48 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("RatingChanges");
+            });
+
+        modelBuilder.Entity("Matchmaking.Domain.Entities.Sanction", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid");
+
+                b.Property<Guid?>("CaseId")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<DateTime?>("ExpiresAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<Guid>("IssuedById")
+                    .HasColumnType("uuid");
+
+                b.Property<Guid>("PlayerId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Reason")
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<string>("Type")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("CaseId");
+
+                b.HasIndex("IssuedById");
+
+                b.HasIndex("PlayerId", "CreatedAt");
+
+                b.ToTable("Sanctions");
             });
 
         modelBuilder.Entity("Matchmaking.Domain.Entities.Season", b =>
@@ -462,6 +586,44 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("ReportedBy");
             });
 
+        modelBuilder.Entity("Matchmaking.Domain.Entities.ModerationCase", b =>
+            {
+                b.HasOne("Matchmaking.Domain.Entities.Player", "Player")
+                    .WithMany()
+                    .HasForeignKey("PlayerId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Player");
+            });
+
+        modelBuilder.Entity("Matchmaking.Domain.Entities.PlayerReport", b =>
+            {
+                b.HasOne("Matchmaking.Domain.Entities.Match", "Match")
+                    .WithMany()
+                    .HasForeignKey("MatchId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Matchmaking.Domain.Entities.Player", "ReportedPlayer")
+                    .WithMany()
+                    .HasForeignKey("ReportedPlayerId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Matchmaking.Domain.Entities.Player", "Reporter")
+                    .WithMany()
+                    .HasForeignKey("ReporterId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Match");
+
+                b.Navigation("ReportedPlayer");
+
+                b.Navigation("Reporter");
+            });
+
         modelBuilder.Entity("Matchmaking.Domain.Entities.RatingChange", b =>
             {
                 b.HasOne("Matchmaking.Domain.Entities.Match", null)
@@ -475,6 +637,30 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("PlayerId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("Matchmaking.Domain.Entities.Sanction", b =>
+            {
+                b.HasOne("Matchmaking.Domain.Entities.ModerationCase", null)
+                    .WithMany()
+                    .HasForeignKey("CaseId")
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.HasOne("Matchmaking.Domain.Entities.Player", "IssuedBy")
+                    .WithMany()
+                    .HasForeignKey("IssuedById")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.HasOne("Matchmaking.Domain.Entities.Player", "Player")
+                    .WithMany()
+                    .HasForeignKey("PlayerId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("IssuedBy");
+
+                b.Navigation("Player");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

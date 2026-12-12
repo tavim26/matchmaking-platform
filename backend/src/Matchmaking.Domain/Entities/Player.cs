@@ -7,6 +7,7 @@ public class Player
     public string Email { get; set; } = string.Empty;
     public int Rating { get; set; } = 1000;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-    
     public DateTime? SuspendedUntil { get; set; }
+    
+    public bool IsBanned { get; set; }
 }

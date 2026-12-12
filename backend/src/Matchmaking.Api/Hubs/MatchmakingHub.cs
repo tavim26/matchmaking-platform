@@ -18,6 +18,8 @@ public class MatchmakingHub(IMatchService matchService) : Hub
     public const string MatchCompletedEvent = "MatchCompleted";
     
     public const string MatchDisputedEvent = "MatchDisputed";
+    
+    public const string SanctionReceivedEvent = "SanctionReceived";
 
     public override async Task OnConnectedAsync()
     {
