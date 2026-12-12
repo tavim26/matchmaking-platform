@@ -82,6 +82,7 @@ public class ReportService(IAppDbContext db, ModerationOptions options) : IRepor
             return CreateReportResult.AlreadyReported;
         }
 
+        await OpenCaseIfNeededAsync(reportedId.Value, now, cancellationToken);
         return CreateReportResult.Created;
     }
 
@@ -102,5 +103,43 @@ public class ReportService(IAppDbContext db, ModerationOptions options) : IRepor
             .ToListAsync(cancellationToken);
 
         return new MyReportsDto(usedToday, options.DailyReportLimit, items);
+    }
+    
+    
+    // A case is opened when enough different players reported the same player recently
+    private async Task OpenCaseIfNeededAsync(Guid playerId, DateTime now, CancellationToken cancellationToken)
+    {
+        var windowStart = now.AddHours(-options.CaseWindowHours);
+
+        // Reports that a moderator already handled must not open a new case
+        var lastResolvedAt = await db.ModerationCases
+            .Where(c => c.PlayerId == playerId && c.ResolvedAt != null)
+            .MaxAsync(c => c.ResolvedAt, cancellationToken);
+
+        var reportsFrom = lastResolvedAt > windowStart ? lastResolvedAt.Value : windowStart;
+
+        var distinctReporters = await db.PlayerReports
+            .Where(r => r.ReportedPlayerId == playerId && r.CreatedAt >= reportsFrom)
+            .Select(r => r.ReporterId)
+            .Distinct()
+            .CountAsync(cancellationToken);
+
+        if (distinctReporters < options.CaseThreshold)
+            return;
+
+        var hasOpenCase = await db.ModerationCases.AnyAsync(
+            c => c.PlayerId == playerId && c.Status == CaseStatus.Open, cancellationToken);
+        if (hasOpenCase)
+            return;
+
+        db.ModerationCases.Add(new ModerationCase { PlayerId = playerId, ReportsFrom = reportsFrom });
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+        }
     }
 }

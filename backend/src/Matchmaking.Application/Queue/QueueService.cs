@@ -12,13 +12,14 @@ public class QueueService(IAppDbContext db, IMatchmakingQueue queue) : IQueueSer
         var player = await db.Players
             .AsNoTracking()
             .Where(p => p.Id == playerId)
-            .Select(p => new { p.Rating, p.SuspendedUntil })
+            .Select(p => new { p.Rating, p.SuspendedUntil, p.IsBanned })
             .FirstOrDefaultAsync(cancellationToken);
+        
 
         if (player is null)
             return JoinQueueResult.PlayerNotFound;
 
-        if (player.SuspendedUntil > DateTime.UtcNow)
+        if (player.IsBanned || player.SuspendedUntil > DateTime.UtcNow)
             return JoinQueueResult.Suspended;
 
         var outcome = await queue.TryJoinAsync(playerId, mode, player.Rating);

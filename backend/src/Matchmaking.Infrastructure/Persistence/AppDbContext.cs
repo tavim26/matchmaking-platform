@@ -17,6 +17,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
     public DbSet<MatchReport> MatchReports => Set<MatchReport>();
     public DbSet<Season> Seasons => Set<Season>();
     public DbSet<PlayerReport> PlayerReports => Set<PlayerReport>();
+    public DbSet<ModerationCase> ModerationCases => Set<ModerationCase>();
+    public DbSet<Sanction> Sanctions => Set<Sanction>();
     
     public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default) =>
         Database.BeginTransactionAsync(cancellationToken);
@@ -106,6 +108,32 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
             e.HasOne(r => r.ReportedPlayer).WithMany().HasForeignKey(r => r.ReportedPlayerId)
                 .OnDelete(DeleteBehavior.Restrict);
             e.HasOne(r => r.Match).WithMany().HasForeignKey(r => r.MatchId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+        
+        modelBuilder.Entity<ModerationCase>(e =>
+        {
+            e.Property(c => c.Status).HasConversion<string>().HasMaxLength(32);
+
+            // At most one open case per player, even when two reports arrive at the same time
+            e.HasIndex(c => c.PlayerId).IsUnique().HasFilter("\"Status\" = 'Open'");
+            e.HasIndex(c => new { c.Status, c.CreatedAt });
+
+            e.HasOne(c => c.Player).WithMany().HasForeignKey(c => c.PlayerId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Sanction>(e =>
+        {
+            e.Property(s => s.Type).HasConversion<string>().HasMaxLength(32);
+            e.Property(s => s.Reason).HasMaxLength(500);
+            e.HasIndex(s => new { s.PlayerId, s.CreatedAt });
+
+            e.HasOne(s => s.Player).WithMany().HasForeignKey(s => s.PlayerId)
+                .OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(s => s.IssuedBy).WithMany().HasForeignKey(s => s.IssuedById)
+                .OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<ModerationCase>().WithMany().HasForeignKey(s => s.CaseId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }
