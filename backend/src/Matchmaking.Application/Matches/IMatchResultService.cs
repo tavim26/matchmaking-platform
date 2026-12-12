@@ -9,4 +9,6 @@ public interface IMatchResultService
 
     Task<ResolveResult> ResolveDisputeAsync(
         Guid matchId, ScoreRequest score, CancellationToken cancellationToken);
+    
+    Task<int> ExpireUnreportedAsync(CancellationToken cancellationToken);
 }

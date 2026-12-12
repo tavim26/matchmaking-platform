@@ -53,6 +53,8 @@ builder.Services.AddScoped<IMatchmakingService, MatchmakingService>();
 builder.Services.AddSingleton(builder.Configuration.GetSection("Matchmaking").Get<MatchmakingOptions>() ?? new MatchmakingOptions());
 builder.Services.AddSingleton<MatchFinder>();
 builder.Services.AddHostedService<MatchmakingWorker>();
+builder.Services.AddScoped<LockReconciler>();
+builder.Services.AddHostedService<LockReconciliationStartup>();
 builder.Services
     .AddSignalR()
     .AddJsonProtocol(options => options.PayloadSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -61,6 +63,7 @@ builder.Services.AddSingleton<IMatchNotifier, SignalRMatchNotifier>();
 builder.Services.AddScoped<IMatchResultService, MatchResultService>();
 builder.Services.AddScoped<IMatchAcceptanceService, MatchAcceptanceService>();
 builder.Services.AddHostedService<AcceptanceExpiryWorker>();
+builder.Services.AddHostedService<ReportDeadlineWorker>();
 builder.Services.AddScoped<ISeasonService, SeasonService>();
 builder.Services.AddSingleton(builder.Configuration.GetSection("Moderation").Get<ModerationOptions>() ?? new ModerationOptions());
 builder.Services.AddScoped<IReportService, ReportService>();
