@@ -1,0 +1,18 @@
+<header class="navbar">
+  <nav class="navbar-inner">
+    <a class="brand" routerLink="/">Matchmaking</a>
+
+    <div class="nav-links">
+      @for (link of links; track link.path) {
+        <a mat-button [routerLink]="link.path" routerLinkActive="active">{{ link.label }}</a>
+      }
+    </div>
+
+    <div class="nav-actions">
+      <a mat-button routerLink="/login">Log in</a>
+      <a mat-flat-button routerLink="/register">Sign up</a>
+    </div>
+  </nav>
+</header>
+
+<router-outlet />
