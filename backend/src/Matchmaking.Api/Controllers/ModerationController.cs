@@ -1,3 +1,4 @@
+using Matchmaking.Api.Extensions;
 using Matchmaking.Application.Matches;
 using Matchmaking.Application.Moderation;
 using Matchmaking.Domain.Constants;
@@ -7,12 +8,10 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Matchmaking.Api.Controllers;
 
-[ApiController]
-[Route("api/[controller]")]
 [Authorize(Roles = $"{Roles.Moderator},{Roles.Admin}")]
 public class ModerationController(
     IMatchResultService resultService,
-    IModerationCaseService caseService) : ControllerBase
+    IModerationCaseService caseService) : ApiControllerBase
 {
     [HttpGet("disputes")]
     public async Task<IActionResult> GetDisputes(CancellationToken cancellationToken) =>
@@ -26,8 +25,8 @@ public class ModerationController(
         return result switch
         {
             ResolveResult.Resolved => Ok(new { message = "Dispute resolved. The match is completed." }),
-            ResolveResult.NotDisputed => Conflict(new { message = "This match is not in dispute." }),
-            _ => NotFound(new { message = "Match not found." })
+            ResolveResult.NotDisputed => Fail(StatusCodes.Status409Conflict, "This match is not in dispute."),
+            _ => Fail(StatusCodes.Status404NotFound, "Match not found.")
         };
     }
 
@@ -40,14 +39,14 @@ public class ModerationController(
     public async Task<IActionResult> GetCase(Guid caseId, CancellationToken cancellationToken)
     {
         var details = await caseService.GetCaseAsync(caseId, cancellationToken);
-        return details is null ? NotFound(new { message = "Case not found." }) : Ok(details);
+        return details is null ? Fail(StatusCodes.Status404NotFound, "Case not found.") : Ok(details);
     }
 
     [HttpPost("cases/{caseId:guid}/resolve")]
     public async Task<IActionResult> ResolveCase(
         Guid caseId, ResolveCaseRequest request, CancellationToken cancellationToken)
     {
-        if (!Guid.TryParse(User.FindFirst("sub")?.Value, out var moderatorId))
+        if (User.GetPlayerId() is not { } moderatorId)
             return Unauthorized();
 
         var (result, sanction) = await caseService.ResolveAsync(caseId, moderatorId, request, cancellationToken);
@@ -58,8 +57,8 @@ public class ModerationController(
                 message = sanction is null ? "Case dismissed." : $"{sanction.Type} applied.",
                 sanction
             }),
-            ResolveCaseResult.AlreadyResolved => Conflict(new { message = "This case is already resolved." }),
-            _ => NotFound(new { message = "Case not found." })
+            ResolveCaseResult.AlreadyResolved => Fail(StatusCodes.Status409Conflict, "This case is already resolved."),
+            _ => Fail(StatusCodes.Status404NotFound, "Case not found.")
         };
     }
 }

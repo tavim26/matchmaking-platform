@@ -5,10 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Matchmaking.Api.Controllers;
 
-[ApiController]
-[Route("api/[controller]")]
 [Authorize(Roles = Roles.Admin)]
-public class AdminController(IIdentityService identityService) : ControllerBase
+public class AdminController(IIdentityService identityService) : ApiControllerBase
 {
     [HttpPost("players/{username}/moderator")]
     public async Task<IActionResult> MakeModerator(string username) =>
@@ -16,6 +14,6 @@ public class AdminController(IIdentityService identityService) : ControllerBase
         {
             PromoteResult.Promoted => Ok(new { message = $"{username} is now a moderator." }),
             PromoteResult.AlreadyModerator => Ok(new { message = "Player is already a moderator." }),
-            _ => NotFound(new { message = "Player not found." })
+            _ => Fail(StatusCodes.Status404NotFound, "Player not found.")
         };
 }
