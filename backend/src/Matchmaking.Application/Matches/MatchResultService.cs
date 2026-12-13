@@ -1,4 +1,5 @@
 using Matchmaking.Application.Abstractions;
+using Matchmaking.Application.Matching;
 using Matchmaking.Application.Notifications;
 using Matchmaking.Application.Queue;
 using Matchmaking.Application.Rating;
@@ -11,7 +12,8 @@ namespace Matchmaking.Application.Matches;
 public class MatchResultService(
     IAppDbContext db,
     IMatchmakingQueue queue,
-    IMatchNotifier notifier) : IMatchResultService
+    IMatchNotifier notifier,
+    MatchmakingOptions options) : IMatchResultService
 {
     
     public async Task<ReportResult> ReportScoreAsync(
@@ -82,19 +84,9 @@ public class MatchResultService(
             return completed ? ReportResult.Completed : ReportResult.Recorded;
         }
 
-        var disputed = await db.Matches
-            .Where(m => m.Id == matchId && m.Status == MatchStatus.InProgress)
-            .ExecuteUpdateAsync(s => s.SetProperty(m => m.Status, MatchStatus.Disputed), cancellationToken);
-        if (disputed == 0)
-            return ReportResult.Recorded;
-
-        // The match is over for the players; only its result is waiting for a moderator
-        var playerIds = await GetParticipantIdsAsync(matchId, cancellationToken);
-        await queue.ReleaseMatchLocksAsync(playerIds, matchId);
-        foreach (var id in playerIds)
-            await notifier.MatchDisputedAsync(id, matchId);
-
-        return ReportResult.Disputed;
+        return await TryDisputeAsync(matchId, cancellationToken)
+            ? ReportResult.Disputed
+            : ReportResult.Recorded;
     }
 
     public async Task<IReadOnlyList<DisputeDto>> GetDisputesAsync(CancellationToken cancellationToken) =>
@@ -224,6 +216,65 @@ public class MatchResultService(
 
         return changes;
     }
+    
+    
+    public async Task<int> ExpireUnreportedAsync(CancellationToken cancellationToken)
+{
+    var cutoff = DateTime.UtcNow.AddMinutes(-options.ReportTimeoutMinutes);
+
+    var overdue = await db.Matches
+        .AsNoTracking()
+        .Where(m => m.Status == MatchStatus.InProgress && m.AcceptDeadline < cutoff)
+        .Select(m => new { m.Id, HasReports = m.Reports.Any() })
+        .ToListAsync(cancellationToken);
+
+    var handled = 0;
+    foreach (var match in overdue)
+    {
+        var done = match.HasReports
+            ? await TryDisputeAsync(match.Id, cancellationToken)
+            : await TryCancelAsync(match.Id, cancellationToken);
+
+        if (done)
+            handled++;
+    }
+
+    return handled;
+}
+
+// The status condition lets only one caller handle the dispute
+private async Task<bool> TryDisputeAsync(Guid matchId, CancellationToken cancellationToken)
+{
+    var disputed = await db.Matches
+        .Where(m => m.Id == matchId && m.Status == MatchStatus.InProgress)
+        .ExecuteUpdateAsync(s => s.SetProperty(m => m.Status, MatchStatus.Disputed), cancellationToken);
+    if (disputed == 0)
+        return false;
+
+    var playerIds = await GetParticipantIdsAsync(matchId, cancellationToken);
+    await queue.ReleaseMatchLocksAsync(playerIds, matchId);
+    foreach (var id in playerIds)
+        await notifier.MatchDisputedAsync(id, matchId);
+
+    return true;
+}
+
+// A report that arrives meanwhile keeps the match alive until the next check turns it into a dispute
+private async Task<bool> TryCancelAsync(Guid matchId, CancellationToken cancellationToken)
+{
+    var cancelled = await db.Matches
+        .Where(m => m.Id == matchId && m.Status == MatchStatus.InProgress && !m.Reports.Any())
+        .ExecuteUpdateAsync(s => s.SetProperty(m => m.Status, MatchStatus.Cancelled), cancellationToken);
+    if (cancelled == 0)
+        return false;
+
+    var playerIds = await GetParticipantIdsAsync(matchId, cancellationToken);
+    await queue.ReleaseMatchLocksAsync(playerIds, matchId);
+    foreach (var id in playerIds)
+        await notifier.MatchCancelledAsync(id, new MatchCancelledDto(matchId, false, false));
+
+    return true;
+}
     
 
     private Task<List<Guid>> GetParticipantIdsAsync(Guid matchId, CancellationToken cancellationToken) =>

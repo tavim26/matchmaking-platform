@@ -5,6 +5,8 @@ namespace Matchmaking.Application.Queue;
 
 public record QueueStatusDto(GameMode Mode, DateTime JoinedAtUtc, int PlayersInQueue);
 
+public record MatchLock(Guid PlayerId, Guid MatchId);
+
 public enum QueueJoinOutcome
 {
     Joined,
@@ -44,4 +46,9 @@ public interface IMatchmakingQueue
     
     // Frees the players match lock and blocks them from queueing for the given time
     Task PenalizeAsync(IReadOnlyCollection<Guid> playerIds, TimeSpan duration);
+    
+    
+    // All player-to-match locks currently stored in Redis
+    Task<IReadOnlyList<MatchLock>> GetMatchLocksAsync();
+    
 }

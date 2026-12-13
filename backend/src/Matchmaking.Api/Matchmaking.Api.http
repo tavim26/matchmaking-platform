@@ -3,13 +3,7 @@
 GET {{Matchmaking.Api_HostAddress}}/openapi/v1.json
 Accept: application/json
 
-###
 
-POST {{Matchmaking.Api_HostAddress}}/api/auth/register
-Content-Type: application/json
-Accept: application/json
-
-{ "username": "tavi", "email": "tavi@test.com", "password": "Parola123!" }
 
 ### Login as admin, store the token in a variable
 POST http://localhost:5205/api/auth/login

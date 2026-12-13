@@ -199,4 +199,29 @@ public class RedisMatchmakingQueue(IConnectionMultiplexer redis) : IMatchmakingQ
 
         await transaction.ExecuteAsync();
     }
+    
+    
+    public async Task<IReadOnlyList<MatchLock>> GetMatchLocksAsync()
+    {
+        var db = redis.GetDatabase();
+        var locks = new List<MatchLock>();
+
+        foreach (var endpoint in redis.GetEndPoints())
+        {
+            var server = redis.GetServer(endpoint);
+            if (!server.IsConnected || server.IsReplica)
+                continue;
+
+            await foreach (var key in server.KeysAsync(pattern: "player:*:match"))
+            {
+                var parts = key.ToString().Split(':');
+                var value = await db.StringGetAsync(key);
+
+                if (parts.Length == 3 && Guid.TryParse(parts[1], out var playerId) && Guid.TryParse(value.ToString(), out var matchId))
+                    locks.Add(new MatchLock(playerId, matchId));
+            }
+        }
+
+        return locks;
+    }
 }
