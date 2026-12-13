@@ -159,6 +159,9 @@ app.UseSerilogRequestLogging();
 // Create roles and the admin account on startup 
 using (var scope = app.Services.CreateScope())
 {
+    if (app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+        await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+
     await IdentitySeeder.SeedAsync(
         scope.ServiceProvider,
         app.Configuration["Seed:AdminUsername"],
