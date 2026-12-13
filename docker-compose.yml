@@ -44,7 +44,7 @@ services:
       Jwt__Key: ${JWT_KEY:?Set JWT_KEY in the .env file (at least 32 characters)}
       Seed__AdminUsername: ${ADMIN_USERNAME:-admin}
       Seed__AdminEmail: ${ADMIN_EMAIL:-admin@matchmaking.local}
-      Seed__AdminPassword: ${ADMIN_PASSWORD:-Admin123456*}
+      Seed__AdminPassword: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in the .env file}
 
 volumes:
   pgdata:
