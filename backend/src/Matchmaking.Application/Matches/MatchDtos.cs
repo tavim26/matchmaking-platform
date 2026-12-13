@@ -12,3 +12,12 @@ public record CurrentMatchDto(
     Team YourTeam,
     IReadOnlyList<MatchPlayerDto> Team1,
     IReadOnlyList<MatchPlayerDto> Team2);
+
+public enum RespondResult
+{
+    Accepted,
+    MatchStarted,
+    Declined,
+    NotFound,
+    NotPending
+}

@@ -19,7 +19,7 @@ public class ValidationFilter : IAsyncActionFilter
                 continue;
 
             var result = await validator.ValidateAsync(
-                new ValidationContext<System.Object>(argument), context.HttpContext.RequestAborted);
+                new ValidationContext<object>(argument), context.HttpContext.RequestAborted);
 
             if (!result.IsValid)
             {
