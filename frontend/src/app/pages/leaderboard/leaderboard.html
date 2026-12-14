@@ -1,4 +1,12 @@
 <section class="page">
   <h1 class="page-title">Leaderboard</h1>
-  <p class="page-subtitle">Top players by rating. Coming soon.</p>
+  <p class="page-subtitle">Top players by rating.</p>
+
+  @if (error()) {
+    <p>{{ error() }}</p>
+  } @else if (result()) {
+    <pre>{{ result() | json }}</pre>
+  } @else {
+    <p>Loading...</p>
+  }
 </section>
