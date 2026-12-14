@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { AuthService } from '../../services/auth.service';
+import { SessionService } from '../../services/session.service';
 import { getErrorMessages } from '../../utils/api-error';
 
 @Component({
@@ -22,7 +22,7 @@ import { getErrorMessages } from '../../utils/api-error';
 })
 export class Login {
   private readonly fb = inject(NonNullableFormBuilder);
-  private readonly authService = inject(AuthService);
+  private readonly session = inject(SessionService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
@@ -30,6 +30,8 @@ export class Login {
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required]],
   });
+
+  private readonly returnUrl = this.getSafeReturnUrl();
 
   protected readonly justRegistered = this.route.snapshot.queryParamMap.has('registered');
   protected readonly loading = signal(false);
@@ -44,15 +46,17 @@ export class Login {
     this.loading.set(true);
     this.errors.set([]);
 
-    this.authService.login(this.form.getRawValue()).subscribe({
-      next: (response) => {
-        localStorage.setItem('token', response.token);
-        this.router.navigateByUrl('/');
-      },
+    this.session.login(this.form.getRawValue()).subscribe({
+      next: () => this.router.navigateByUrl(this.returnUrl),
       error: (error: HttpErrorResponse) => {
         this.errors.set(getErrorMessages(error));
         this.loading.set(false);
       },
     });
+  }
+
+  private getSafeReturnUrl(): string {
+    const url = this.route.snapshot.queryParamMap.get('returnUrl');
+    return url && url.startsWith('/') && !url.startsWith('//') ? url : '/';
   }
 }

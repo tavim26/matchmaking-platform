@@ -1,0 +1,39 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.table-card {
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--mat-sys-corner-large);
+  overflow: hidden;
+  transition: opacity 0.15s;
+
+  &.loading {
+    opacity: 0.5;
+  }
+}
+
+table {
+  width: 100%;
+  --mat-table-row-item-outline-color: var(--mat-sys-outline-variant);
+}
+
+.current-user {
+  background-color: var(--mat-sys-secondary-container);
+}
+
+.empty {
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}

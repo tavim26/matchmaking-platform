@@ -32,7 +32,13 @@
 
 .nav-actions {
   display: flex;
+  align-items: center;
   gap: 8px;
+}
+
+.username {
+  margin-right: 4px;
+  font-weight: 500;
 }
 
 .active {
