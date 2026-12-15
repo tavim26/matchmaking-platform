@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard, moderatorGuard } from './guards/auth.guard';
+import { adminGuard, authGuard, guestGuard, moderatorGuard, playerGuard } from './guards/auth.guard';
+import { Admin } from './pages/admin/admin';
 import { Home } from './pages/home/home';
 import { Leaderboard } from './pages/leaderboard/leaderboard';
 import { Play } from './pages/play/play';
@@ -12,9 +13,10 @@ import { Moderation } from './pages/moderation/moderation';
 export const routes: Routes = [
   { path: '', component: Home },
   { path: 'leaderboard', component: Leaderboard },
-  { path: 'reports', component: Reports, canActivate: [authGuard] },
+  { path: 'reports', component: Reports, canActivate: [authGuard, playerGuard] },
   { path: 'moderation', component: Moderation, canActivate: [moderatorGuard] },
-  { path: 'play', component: Play, canActivate: [authGuard] },
+  { path: 'admin', component: Admin, canActivate: [adminGuard] },
+  { path: 'play', component: Play, canActivate: [authGuard, playerGuard] },
   { path: 'login', component: Login, canActivate: [guestGuard] },
   { path: 'register', component: Register, canActivate: [guestGuard] },
   { path: 'players/:username', component: Profile },

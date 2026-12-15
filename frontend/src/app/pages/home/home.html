@@ -5,7 +5,9 @@
     season.
   </p>
   <div class="hero-actions">
-    <a mat-flat-button routerLink="/play">Play now</a>
+    @if (!session.isAdmin()) {
+      <a mat-flat-button routerLink="/play">Play now</a>
+    }
     <a mat-stroked-button routerLink="/leaderboard">View leaderboard</a>
   </div>
 </section>

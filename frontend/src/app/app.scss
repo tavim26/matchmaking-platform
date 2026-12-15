@@ -45,3 +45,21 @@
   color: var(--mat-sys-primary);
   background-color: var(--mat-sys-secondary-container);
 }
+
+@media (max-width: 720px) {
+  .navbar-inner {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 8px 16px;
+  }
+
+  .brand {
+    margin-right: auto;
+  }
+
+  .nav-links {
+    order: 3;
+    flex-basis: 100%;
+    overflow-x: auto;
+  }
+}

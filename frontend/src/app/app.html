@@ -3,14 +3,18 @@
     <a class="brand" routerLink="/">Matchmaking</a>
 
     <div class="nav-links">
-      @for (link of links; track link.path) {
-        <a mat-button [routerLink]="link.path" routerLinkActive="active">{{ link.label }}</a>
-      }
-      @if (session.isLoggedIn()) {
-        <a mat-button routerLink="/reports" routerLinkActive="active">My reports</a>
+      <a mat-button routerLink="/leaderboard" routerLinkActive="active">Leaderboard</a>
+      @if (!session.isAdmin()) {
+        <a mat-button routerLink="/play" routerLinkActive="active">Play</a>
+        @if (session.isLoggedIn()) {
+          <a mat-button routerLink="/reports" routerLinkActive="active">My reports</a>
+        }
       }
       @if (session.isModerator()) {
         <a mat-button routerLink="/moderation" routerLinkActive="active">Moderation</a>
+      }
+      @if (session.isAdmin()) {
+        <a mat-button routerLink="/admin" routerLinkActive="active">Admin</a>
       }
     </div>
 

@@ -13,11 +13,6 @@ export class App {
   private readonly router = inject(Router);
   protected readonly session = inject(SessionService);
 
-  protected readonly links = [
-    { path: '/leaderboard', label: 'Leaderboard' },
-    { path: '/play', label: 'Play' },
-  ];
-
   protected logout(): void {
     this.session.logout();
     this.router.navigateByUrl('/');
