@@ -1,0 +1,33 @@
+<mat-button-toggle-group
+  class="status-toggle"
+  aria-label="Case status"
+  [value]="status()"
+  (change)="onStatusChange($event.value)"
+>
+  @for (option of statuses; track option) {
+    <mat-button-toggle [value]="option">{{ option }}</mat-button-toggle>
+  }
+</mat-button-toggle-group>
+
+@if (error()) {
+  <p class="form-message error">{{ error() }}</p>
+} @else if (cases(); as list) {
+  @for (item of list; track item.id) {
+    <div class="row-card">
+      <div class="row-main">
+        <div class="row-title">{{ item.username }}</div>
+        <div class="row-sub">
+          {{ item.reportCount }} reports from {{ item.distinctReporters }} players &middot;
+          {{ item.createdAt | date: 'MMM d, y, HH:mm' }}
+        </div>
+      </div>
+      <button mat-flat-button (click)="review(item)">
+        {{ status() === 'Open' ? 'Review' : 'View' }}
+      </button>
+    </div>
+  } @empty {
+    <p class="empty-note">No {{ status().toLowerCase() }} cases.</p>
+  }
+} @else {
+  <p class="empty-note">Loading...</p>
+}

@@ -1,0 +1,86 @@
+<section class="page">
+  @if (profileError()) {
+    <p class="form-message error">{{ profileError() }}</p>
+  } @else if (profile(); as player) {
+    <h1 class="page-title">{{ player.username }}</h1>
+    <p class="page-subtitle">Member since {{ player.createdAt | date: 'MMMM y' }}</p>
+
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-label">Rating</span>
+        <span class="stat-value">{{ player.rating }}</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Rank</span>
+        <span class="stat-value">#{{ player.rank }}</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Win rate</span>
+        <span class="stat-value">{{ player.winRate }}%</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Matches</span>
+        <span class="stat-value">{{ player.wins }} / {{ player.matchesPlayed }}</span>
+        <span class="stat-hint">wins / played</span>
+      </div>
+    </div>
+
+    <h2 class="section-title">Rating history</h2>
+
+    @if (ratingPoints().length > 0) {
+      <app-rating-chart [points]="ratingPoints()" />
+    } @else {
+      <p class="empty">No rating changes yet.</p>
+    }
+
+    <h2 class="section-title section-spaced">Match history</h2>
+
+    <div class="table-card" [class.loading]="loadingMatches()">
+      <table mat-table [dataSource]="matches()">
+        <ng-container matColumnDef="playedAt">
+          <th mat-header-cell *matHeaderCellDef>Date</th>
+          <td mat-cell *matCellDef="let row">{{ row.playedAt | date: 'MMM d, y, HH:mm' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="mode">
+          <th mat-header-cell *matHeaderCellDef>Mode</th>
+          <td mat-cell *matCellDef="let row">{{ gameModeLabel(row.mode) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="result">
+          <th mat-header-cell *matHeaderCellDef>Result</th>
+          <td mat-cell *matCellDef="let row">
+            <span [class.win]="row.won" [class.loss]="!row.won">{{ row.won ? 'Win' : 'Loss' }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="score">
+          <th mat-header-cell *matHeaderCellDef>Score</th>
+          <td mat-cell *matCellDef="let row">{{ row.teamScore }} - {{ row.opponentScore }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="ratingChange">
+          <th mat-header-cell *matHeaderCellDef>Rating</th>
+          <td mat-cell *matCellDef="let row">{{ formatChange(row.ratingChange) }}</td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+
+      @if (!loadingMatches() && matches().length === 0) {
+        <p class="empty">No matches played yet.</p>
+      }
+
+      <mat-paginator
+        [length]="totalMatches()"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="[10, 20, 50]"
+        (page)="onPage($event)"
+      />
+    </div>
+  } @else {
+    <p class="page-subtitle">Loading...</p>
+  }
+</section>

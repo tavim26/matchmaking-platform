@@ -1,0 +1,78 @@
+<section class="page">
+  <h1 class="page-title">Administration</h1>
+  <p class="page-subtitle">Create seasons and manage moderators.</p>
+
+  <div class="admin-card">
+    <h2 class="card-title">New season</h2>
+    <p class="card-text">
+      The season starts at 00:00 UTC on the first day and ends at the end of the last day. Seasons cannot overlap.
+    </p>
+
+    @for (message of seasonErrors(); track message) {
+      <p class="form-message error">{{ message }}</p>
+    }
+
+    <form class="admin-form" [formGroup]="seasonForm" (ngSubmit)="createSeason()" novalidate>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Name</mat-label>
+        <input matInput maxlength="64" formControlName="name" />
+        @if (seasonForm.controls.name.invalid) {
+          <mat-error>A name is required</mat-error>
+        }
+      </mat-form-field>
+
+      <div class="date-row">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>First day</mat-label>
+          <input matInput type="date" formControlName="startsOn" />
+          @if (seasonForm.controls.startsOn.invalid) {
+            <mat-error>Pick a date</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Last day</mat-label>
+          <input matInput type="date" formControlName="endsOn" />
+          @if (seasonForm.controls.endsOn.invalid) {
+            <mat-error>Pick a date</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      @if (seasonForm.hasError('range') && seasonForm.controls.endsOn.touched) {
+        <p class="form-message error">The last day cannot be before the first day.</p>
+      }
+
+      <div>
+        <button mat-flat-button type="submit" [disabled]="seasonBusy()">
+          {{ seasonBusy() ? 'Creating...' : 'Create season' }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="admin-card">
+    <h2 class="card-title">Promote to moderator</h2>
+    <p class="card-text">The player must log in again to receive the new role.</p>
+
+    @for (message of moderatorErrors(); track message) {
+      <p class="form-message error">{{ message }}</p>
+    }
+
+    <form class="admin-form" [formGroup]="moderatorForm" (ngSubmit)="promote()" novalidate>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Username</mat-label>
+        <input matInput formControlName="username" autocomplete="off" />
+        @if (moderatorForm.controls.username.invalid) {
+          <mat-error>A username is required</mat-error>
+        }
+      </mat-form-field>
+
+      <div>
+        <button mat-flat-button type="submit" [disabled]="moderatorBusy()">
+          {{ moderatorBusy() ? 'Promoting...' : 'Promote' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</section>

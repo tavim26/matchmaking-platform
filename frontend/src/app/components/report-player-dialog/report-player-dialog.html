@@ -1,0 +1,45 @@
+<h2 mat-dialog-title>Report a player</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-dialog-content class="dialog-form">
+    @for (message of errors(); track message) {
+      <p class="form-message error">{{ message }}</p>
+    }
+
+    @if (data.players.length === 1) {
+      <p class="target">Reporting <strong>{{ data.players[0] }}</strong></p>
+    } @else {
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Player</mat-label>
+        <mat-select formControlName="player">
+          @for (player of data.players; track player) {
+            <mat-option [value]="player">{{ player }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>Choose a player</mat-error>
+      </mat-form-field>
+    }
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Reason</mat-label>
+      <mat-select formControlName="category">
+        @for (category of categories; track category) {
+          <mat-option [value]="category">{{ categoryLabel(category) }}</mat-option>
+        }
+      </mat-select>
+      <mat-error>Choose a reason</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Description</mat-label>
+      <textarea matInput rows="4" maxlength="500" formControlName="description"></textarea>
+      <mat-hint align="end">{{ form.controls.description.value.length }} / 500</mat-hint>
+      <mat-error>Describe what happened</mat-error>
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="busy()">Submit report</button>
+  </mat-dialog-actions>
+</form>

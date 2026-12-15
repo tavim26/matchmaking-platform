@@ -1,0 +1,33 @@
+<header class="navbar">
+  <nav class="navbar-inner">
+    <a class="brand" routerLink="/">Matchmaking</a>
+
+    <div class="nav-links">
+      <a mat-button routerLink="/leaderboard" routerLinkActive="active">Leaderboard</a>
+      @if (!session.isAdmin()) {
+        <a mat-button routerLink="/play" routerLinkActive="active">Play</a>
+        @if (session.isLoggedIn()) {
+          <a mat-button routerLink="/reports" routerLinkActive="active">My reports</a>
+        }
+      }
+      @if (session.isModerator()) {
+        <a mat-button routerLink="/moderation" routerLinkActive="active">Moderation</a>
+      }
+      @if (session.isAdmin()) {
+        <a mat-button routerLink="/admin" routerLinkActive="active">Admin</a>
+      }
+    </div>
+
+    <div class="nav-actions">
+      @if (session.user(); as user) {
+        <a mat-button [routerLink]="['/players', user.username]" routerLinkActive="active">{{ user.username }}</a>
+        <button mat-button (click)="logout()">Log out</button>
+      } @else {
+        <a mat-button routerLink="/login">Log in</a>
+        <a mat-flat-button routerLink="/register">Sign up</a>
+      }
+    </div>
+  </nav>
+</header>
+
+<router-outlet />

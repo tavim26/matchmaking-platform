@@ -1,0 +1,82 @@
+<div class="panel">
+  <div class="panel-header">
+    <span class="panel-title">Match in progress</span>
+    <span class="panel-hint">{{ gameModeLabel(match().mode) }}</span>
+  </div>
+
+  <div class="teams">
+    <div class="team">
+      <h3 class="team-title">Your team</h3>
+      @for (player of myTeam(); track player.username) {
+        <div class="player" [class.me]="player.username === username()">
+          <span class="player-name">{{ player.username }}</span>
+          <span class="rating">{{ player.rating }}</span>
+          @if (player.username !== username()) {
+            <button mat-button class="report-button" (click)="reportPlayer(player.username)">
+              Report
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="team">
+      <h3 class="team-title">Opponents</h3>
+      @for (player of opponents(); track player.username) {
+        <div class="player">
+          <span class="player-name">{{ player.username }}</span>
+          <span class="rating">{{ player.rating }}</span>
+          <button mat-button class="report-button" (click)="reportPlayer(player.username)">
+            Report
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+
+  
+  <div class="report">
+    <h3 class="team-title">Final score</h3>
+
+    @if (reportedMessage()) {
+      <p class="form-message success">{{ reportedMessage() }}</p>
+    } @else if (canReport()) {
+      <p class="panel-hint">
+        Play the match, then enter the final score. The other team's reporter does the same.
+      </p>
+
+      @for (message of errors(); track message) {
+        <p class="form-message error">{{ message }}</p>
+      }
+
+      <form class="score-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Your team</mat-label>
+          <input matInput type="number" min="0" max="1000" formControlName="yourScore" />
+          @if (form.controls.yourScore.invalid) {
+            <mat-error>Enter a score between 0 and 1000</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Opponents</mat-label>
+          <input matInput type="number" min="0" max="1000" formControlName="opponentScore" />
+          @if (form.controls.opponentScore.invalid) {
+            <mat-error>Enter a score between 0 and 1000</mat-error>
+          }
+        </mat-form-field>
+
+        <button mat-flat-button type="submit" [disabled]="busy()">Submit score</button>
+      </form>
+
+      @if (form.hasError('draw') && form.controls.opponentScore.touched) {
+        <p class="form-message error">A match cannot end in a draw.</p>
+      }
+    } @else {
+      <p class="panel-hint">
+        The score is reported by the highest rated player of each team:
+        {{ reporters().join(', ') }}.
+      </p>
+    }
+  </div>
+</div>
