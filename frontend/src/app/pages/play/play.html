@@ -25,12 +25,19 @@
           <span class="panel-label">Scores differ</span>
           <span class="panel-hint">A moderator will review the match and decide the result.</span>
         }
+
         <div class="actions">
-          @if (username()) {
+          @if (result.players.length > 0) 
+          {
+            <button mat-button (click)="reportPlayer()">Report a player</button>
+          }
+          @if (username()) 
+          {
             <a mat-button [routerLink]="['/players', username()]">View profile</a>
           }
           <button mat-flat-button (click)="dismissOutcome()">Play again</button>
         </div>
+
       </div>
     </div>
   } @else if (loading()) {

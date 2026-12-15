@@ -1,0 +1,114 @@
+<h2 mat-dialog-title>Moderation case</h2>
+
+<mat-dialog-content class="case-content">
+  @if (loadError()) {
+    <p class="form-message error">{{ loadError() }}</p>
+  } @else if (details(); as data) {
+    <section>
+      <h3 class="section-label">Player</h3>
+      <p class="player-name">{{ data.player.username }}</p>
+      <p class="muted">
+        Rating {{ data.player.rating }} &middot; {{ data.player.wins }} wins in
+        {{ data.player.matchesPlayed }} matches
+        @if (data.player.isBanned) {
+          &middot; <strong>banned</strong>
+        } @else if (data.player.suspendedUntil) {
+          &middot; <strong>suspended until {{ data.player.suspendedUntil | date: 'MMM d, y, HH:mm' }}</strong>
+        }
+      </p>
+    </section>
+
+    <section>
+      <h3 class="section-label">Reports ({{ data.reports.length }})</h3>
+      @for (report of data.reports; track $index) {
+        <div class="item">
+          <div>
+            <strong>{{ report.reporter }}</strong> &middot; {{ categoryLabel(report.category) }}
+            <span class="muted">&middot; {{ report.createdAt | date: 'MMM d, HH:mm' }}</span>
+          </div>
+          <div class="muted">{{ report.description }}</div>
+        </div>
+      }
+    </section>
+
+    <section>
+      <h3 class="section-label">Reported matches</h3>
+      @for (match of data.matches; track match.matchId) {
+        <div class="item muted">
+          {{ gameModeLabel(match.mode) }} &middot; {{ match.status }}
+          @if (match.team1Score !== null) {
+            &middot; {{ match.team1Score }} - {{ match.team2Score }}
+          }
+        </div>
+      } @empty {
+        <div class="item muted">No matches.</div>
+      }
+    </section>
+
+    <section>
+      <h3 class="section-label">Previous sanctions</h3>
+      @for (sanction of data.previousSanctions; track $index) {
+        <div class="item">
+          <strong>{{ sanctionLabel(sanction.type) }}</strong>
+          <span class="muted">
+            &middot; {{ sanction.createdAt | date: 'MMM d, y' }} &middot; {{ sanction.reason }}
+          </span>
+        </div>
+      } @empty {
+        <div class="item muted">None.</div>
+      }
+    </section>
+
+    @if (data.status === 'Open') {
+      <section>
+        <h3 class="section-label">Decision</h3>
+        <p class="muted">
+          Suggested:
+          {{ sanctionLabel(data.suggested.type, data.suggested.suspensionHours) }}
+        </p>
+
+        @for (message of errors(); track message) {
+          <p class="form-message error">{{ message }}</p>
+        }
+
+        <form id="case-form" class="decision-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Sanction</mat-label>
+            <mat-select formControlName="decision">
+              @for (option of decisions; track option) {
+                <mat-option [value]="option">
+                  {{ option === 'Dismiss' ? 'Dismiss case (no sanction)' : option }}
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          @if (decision() === 'Suspension') {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>Duration (hours)</mat-label>
+              <input matInput type="number" min="1" max="720" formControlName="suspensionHours" />
+            </mat-form-field>
+          }
+
+          <mat-form-field appearance="outline">
+            <mat-label>Note</mat-label>
+            <textarea matInput rows="3" maxlength="500" formControlName="note"></textarea>
+            <mat-hint align="end">{{ form.controls.note.value.length }} / 500</mat-hint>
+            <mat-error>A note is required</mat-error>
+          </mat-form-field>
+        </form>
+      </section>
+    } @else {
+      <p class="muted">This case is already resolved.</p>
+    }
+  } @else {
+    <p class="muted">Loading...</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Close</button>
+  @if (details()?.status === 'Open') {
+    <button mat-flat-button type="submit" form="case-form" [disabled]="busy()">Apply decision</button>
+  }
+</mat-dialog-actions>

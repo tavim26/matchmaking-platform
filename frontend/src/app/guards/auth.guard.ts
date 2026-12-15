@@ -17,3 +17,13 @@ export const guestGuard: CanActivateFn = () => {
 
   return session.isLoggedIn() ? router.createUrlTree(['/']) : true;
 };
+
+export const moderatorGuard: CanActivateFn = (route, state) => {
+  const session = inject(SessionService);
+  const router = inject(Router);
+
+  if (!session.isLoggedIn()) {
+    return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+  }
+  return session.isModerator() ? true : router.createUrlTree(['/']);
+};

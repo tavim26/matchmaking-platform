@@ -8,16 +8,21 @@ import { MatchService } from './match.service';
 import { RealtimeService } from './realtime.service';
 import { SessionService } from './session.service';
 
+interface MatchContext {
+  matchId: string;
+  yourTeam: Team | null;
+  players: string[];
+}
+
 export type MatchOutcome =
-  | {
+  | ({
       kind: 'completed';
-      yourTeam: Team | null;
       team1Score: number;
       team2Score: number;
       winnerTeam: Team;
       ratingChange: number;
-    }
-  | { kind: 'disputed' };
+    } & MatchContext)
+  | ({ kind: 'disputed' } & MatchContext);
 
 @Injectable({ providedIn: 'root' })
 export class CurrentMatchService {
@@ -48,7 +53,7 @@ export class CurrentMatchService {
     this.realtime.matchCompleted$.subscribe((event) =>
       this.outcomeState.set({
         kind: 'completed',
-        yourTeam: this.matchState()?.yourTeam ?? null,
+        ...this.captureContext(event.matchId),
         team1Score: event.team1Score,
         team2Score: event.team2Score,
         winnerTeam: event.winnerTeam,
@@ -56,7 +61,9 @@ export class CurrentMatchService {
       }),
     );
 
-    this.realtime.matchDisputed$.subscribe(() => this.outcomeState.set({ kind: 'disputed' }));
+    this.realtime.matchDisputed$.subscribe((event) =>
+      this.outcomeState.set({ kind: 'disputed', ...this.captureContext(event.matchId) }),
+    );
 
     merge(
       this.realtime.matchFound$,
@@ -82,6 +89,27 @@ export class CurrentMatchService {
     this.outcomeState.set(null);
   }
 
+  private captureContext(matchId: string): MatchContext {
+    const match = this.matchState();
+    if (match && match.matchId === matchId) 
+    {
+      const me = this.session.user()?.username;
+      const players = [...match.team1, ...match.team2]
+        .map((player) => player.username)
+        .filter((username) => username !== me);
+
+      return { matchId, yourTeam: match.yourTeam, players };
+    }
+
+    const previous = this.outcomeState();
+    if (previous && previous.matchId === matchId) {
+      return { matchId, yourTeam: previous.yourTeam, players: previous.players };
+    }
+
+    return { matchId, yourTeam: null, players: [] };
+  }
+
+  
   private syncAcceptDialog(match: CurrentMatch | null): void {
     const pending = match?.status === 'PendingAcceptance' ? match : null;
 

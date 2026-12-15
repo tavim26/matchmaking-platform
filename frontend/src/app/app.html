@@ -6,6 +6,12 @@
       @for (link of links; track link.path) {
         <a mat-button [routerLink]="link.path" routerLinkActive="active">{{ link.label }}</a>
       }
+      @if (session.isLoggedIn()) {
+        <a mat-button routerLink="/reports" routerLinkActive="active">My reports</a>
+      }
+      @if (session.isModerator()) {
+        <a mat-button routerLink="/moderation" routerLinkActive="active">Moderation</a>
+      }
     </div>
 
     <div class="nav-actions">

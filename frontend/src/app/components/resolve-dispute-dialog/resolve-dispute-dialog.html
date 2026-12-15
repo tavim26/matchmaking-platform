@@ -1,0 +1,62 @@
+<h2 mat-dialog-title>Resolve dispute</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <mat-dialog-content class="dialog-form">
+    <p class="muted">{{ modeLabel }} &middot; {{ dispute.createdAt | date: 'MMM d, y, HH:mm' }}</p>
+
+    <div class="teams">
+      <div>
+        <h3 class="section-label">Team 1</h3>
+        <p>{{ dispute.team1.join(', ') }}</p>
+      </div>
+      <div>
+        <h3 class="section-label">Team 2</h3>
+        <p>{{ dispute.team2.join(', ') }}</p>
+      </div>
+    </div>
+
+    <h3 class="section-label">Reported scores</h3>
+    @for (report of dispute.reports; track report.team) {
+      <div class="report-row">
+        <span class="report-text">
+          {{ report.team === 'Team1' ? 'Team 1' : 'Team 2' }} ({{ report.reportedBy }}):
+          <strong>{{ report.team1Score }} - {{ report.team2Score }}</strong>
+        </span>
+        <button mat-button type="button" (click)="useReport(report)">Use this score</button>
+      </div>
+    }
+
+    <h3 class="section-label">Final result</h3>
+
+    @for (message of errors(); track message) {
+      <p class="form-message error">{{ message }}</p>
+    }
+
+    <div class="score-fields">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Team 1 score</mat-label>
+        <input matInput type="number" min="0" max="1000" formControlName="team1Score" />
+        @if (form.controls.team1Score.invalid) {
+          <mat-error>Enter 0 to 1000</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Team 2 score</mat-label>
+        <input matInput type="number" min="0" max="1000" formControlName="team2Score" />
+        @if (form.controls.team2Score.invalid) {
+          <mat-error>Enter 0 to 1000</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    @if (form.hasError('draw') && form.controls.team2Score.touched) {
+      <p class="form-message error">A match cannot end in a draw.</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="busy()">Confirm result</button>
+  </mat-dialog-actions>
+</form>

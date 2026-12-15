@@ -16,6 +16,8 @@ import { SessionService } from '../../services/session.service';
 import { getErrorMessages } from '../../utils/api-error';
 import { formatDuration, parseUtc } from '../../utils/date';
 import { gameModeLabel } from '../../utils/game-mode';
+import { MatDialog } from '@angular/material/dialog';
+import { ReportPlayerDialog } from '../../components/report-player-dialog/report-player-dialog';
 
 @Component({
   selector: 'app-play',
@@ -28,6 +30,7 @@ export class Play {
   private readonly realtime = inject(RealtimeService);
   private readonly currentMatch = inject(CurrentMatchService);
   private readonly session = inject(SessionService);
+  private readonly dialog = inject(MatDialog);
 
   protected readonly modes: GameMode[] = ['OneVsOne', 'FiveVsFive'];
   protected readonly gameModeLabel = gameModeLabel;
@@ -91,6 +94,17 @@ export class Play {
 
   protected formatChange(change: number): string {
     return change > 0 ? `+${change}` : `${change}`;
+  }
+
+  protected reportPlayer(): void {
+    const outcome = this.outcome();
+    if (!outcome) {
+      return;
+    }
+    this.dialog.open(ReportPlayerDialog, {
+      data: { matchId: outcome.matchId, players: outcome.players },
+      width: '440px',
+    });
   }
 
   protected dismissOutcome(): void {

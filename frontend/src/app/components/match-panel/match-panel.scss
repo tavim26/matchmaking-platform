@@ -35,8 +35,10 @@
 
 .player {
   display: flex;
-  justify-content: space-between;
-  padding: 8px 12px;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 12px;
+  min-height: 40px;
   border-radius: var(--mat-sys-corner-small);
 
   &.me {
@@ -45,8 +47,16 @@
   }
 }
 
+.player-name {
+  flex: 1;
+}
+
 .rating {
   color: var(--mat-sys-on-surface-variant);
+}
+
+.report-button {
+  --mat-button-text-label-text-color: var(--mat-sys-on-surface-variant);
 }
 
 .report {

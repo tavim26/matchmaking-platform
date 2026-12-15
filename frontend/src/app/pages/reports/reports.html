@@ -1,0 +1,29 @@
+<section class="page">
+  <h1 class="page-title">My reports</h1>
+
+  @if (error()) {
+    <p class="form-message error">{{ error() }}</p>
+  } @else if (reports(); as data) {
+    <p class="page-subtitle">
+      {{ data.usedToday }} of {{ data.dailyLimit }} daily reports used. You can report a player
+      from the match screen.
+    </p>
+
+    @for (report of data.items; track report.id) {
+      <article class="report">
+        <div class="report-header">
+          <a class="report-player" [routerLink]="['/players', report.reportedUsername]">
+            {{ report.reportedUsername }}
+          </a>
+          <span class="report-category">{{ categoryLabel(report.category) }}</span>
+          <span class="report-date">{{ report.createdAt | date: 'MMM d, y, HH:mm' }}</span>
+        </div>
+        <p class="report-description">{{ report.description }}</p>
+      </article>
+    } @empty {
+      <p class="empty">You have not reported anyone.</p>
+    }
+  } @else {
+    <p class="page-subtitle">Loading...</p>
+  }
+</section>

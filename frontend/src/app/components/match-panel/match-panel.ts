@@ -15,6 +15,8 @@ import { MatchService } from '../../services/match.service';
 import { SessionService } from '../../services/session.service';
 import { getErrorMessages } from '../../utils/api-error';
 import { gameModeLabel } from '../../utils/game-mode';
+import { MatDialog } from '@angular/material/dialog';
+import { ReportPlayerDialog } from '../report-player-dialog/report-player-dialog';
 
 function notDraw(group: AbstractControl): ValidationErrors | null {
   const yourScore = group.get('yourScore')?.value;
@@ -36,6 +38,7 @@ export class MatchPanel {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly matchService = inject(MatchService);
   private readonly session = inject(SessionService);
+  private readonly dialog = inject(MatDialog);
 
   protected readonly gameModeLabel = gameModeLabel;
 
@@ -74,6 +77,13 @@ export class MatchPanel {
   protected readonly busy = signal(false);
   protected readonly reportedMessage = signal('');
   protected readonly errors = signal<string[]>([]);
+
+  protected reportPlayer(username: string): void {
+    this.dialog.open(ReportPlayerDialog, {
+      data: { matchId: this.match().matchId, players: [username] },
+      width: '440px',
+    });
+  }
 
   protected submit(): void {
     if (this.form.invalid) {

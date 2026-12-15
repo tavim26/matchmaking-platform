@@ -9,8 +9,13 @@
       <h3 class="team-title">Your team</h3>
       @for (player of myTeam(); track player.username) {
         <div class="player" [class.me]="player.username === username()">
-          <span>{{ player.username }}</span>
+          <span class="player-name">{{ player.username }}</span>
           <span class="rating">{{ player.rating }}</span>
+          @if (player.username !== username()) {
+            <button mat-button class="report-button" (click)="reportPlayer(player.username)">
+              Report
+            </button>
+          }
         </div>
       }
     </div>
@@ -19,13 +24,17 @@
       <h3 class="team-title">Opponents</h3>
       @for (player of opponents(); track player.username) {
         <div class="player">
-          <span>{{ player.username }}</span>
+          <span class="player-name">{{ player.username }}</span>
           <span class="rating">{{ player.rating }}</span>
+          <button mat-button class="report-button" (click)="reportPlayer(player.username)">
+            Report
+          </button>
         </div>
       }
     </div>
   </div>
 
+  
   <div class="report">
     <h3 class="team-title">Final score</h3>
 

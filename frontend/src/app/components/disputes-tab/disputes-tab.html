@@ -1,0 +1,22 @@
+@if (error()) {
+  <p class="form-message error">{{ error() }}</p>
+} @else if (disputes(); as list) {
+  @for (dispute of list; track dispute.matchId) {
+    <div class="row-card">
+      <div class="row-main">
+        <div class="row-title">
+          {{ gameModeLabel(dispute.mode) }}: {{ dispute.team1.join(', ') }} vs
+          {{ dispute.team2.join(', ') }}
+        </div>
+        <div class="row-sub">
+          Reported scores differ &middot; {{ dispute.createdAt | date: 'MMM d, y, HH:mm' }}
+        </div>
+      </div>
+      <button mat-flat-button (click)="resolve(dispute)">Resolve</button>
+    </div>
+  } @empty {
+    <p class="empty-note">No disputes to resolve.</p>
+  }
+} @else {
+  <p class="empty-note">Loading...</p>
+}
