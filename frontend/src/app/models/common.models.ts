@@ -6,3 +6,9 @@ export interface PagedResult<T> {
   pageSize: number;
   totalCount: number;
 }
+
+export type Team = 'Team1' | 'Team2';
+
+export type SanctionType = 'Warning' | 'Suspension' | 'Ban';
+
+export type MatchStatus = 'PendingAcceptance' | 'InProgress' | 'Completed' | 'Disputed' | 'Cancelled';

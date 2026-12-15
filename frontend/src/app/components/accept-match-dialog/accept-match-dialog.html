@@ -1,0 +1,25 @@
+<h2 mat-dialog-title>Match found</h2>
+
+<mat-dialog-content>
+  <p class="summary">{{ modeLabel }} &middot; {{ playerCount }} players</p>
+
+  <div class="countdown">{{ secondsLeft() }}</div>
+  <mat-progress-bar mode="determinate" [value]="progress()" />
+
+  @if (accepted()) {
+    <p class="note">Accepted. Waiting for the other players...</p>
+  } @else if (secondsLeft() === 0) {
+    <p class="note">Time is up. The match is being cancelled...</p>
+  }
+
+  @for (message of errors(); track message) {
+    <p class="form-message error">{{ message }}</p>
+  }
+</mat-dialog-content>
+
+@if (!accepted() && secondsLeft() > 0) {
+  <mat-dialog-actions align="end">
+    <button mat-button [disabled]="busy()" (click)="decline()">Decline</button>
+    <button mat-flat-button [disabled]="busy()" (click)="accept()">Accept</button>
+  </mat-dialog-actions>
+}

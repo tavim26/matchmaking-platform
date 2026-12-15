@@ -1,4 +1,38 @@
 <section class="page">
   <h1 class="page-title">Play</h1>
-  <p class="page-subtitle">Join the matchmaking queue. Coming soon.</p>
+  <p class="page-subtitle">Join the queue and get matched with players of similar rating.</p>
+
+  @for (message of errors(); track message) {
+    <p class="form-message error">{{ message }}</p>
+  }
+
+  @if (loading()) {
+    <p class="page-subtitle">Loading...</p>
+  } @else if (status(); as queue) {
+    <div class="panel">
+      <mat-progress-bar mode="indeterminate" />
+      <div class="panel-body">
+        <span class="panel-label">Searching for a {{ gameModeLabel(queue.mode) }} match</span>
+        <span class="timer">{{ waitedLabel() }}</span>
+        <span class="panel-hint">{{ queue.playersInQueue }} in queue</span>
+        <button mat-stroked-button [disabled]="busy()" (click)="leave()">Leave queue</button>
+      </div>
+    </div>
+  } @else {
+    <div class="panel">
+      <div class="panel-body">
+        <span class="panel-label">Choose a game mode</span>
+        <mat-button-toggle-group
+          aria-label="Game mode"
+          [value]="selectedMode()"
+          (change)="selectedMode.set($event.value)"
+        >
+          @for (mode of modes; track mode) {
+            <mat-button-toggle [value]="mode">{{ gameModeLabel(mode) }}</mat-button-toggle>
+          }
+        </mat-button-toggle-group>
+        <button mat-flat-button [disabled]="busy()" (click)="join()">Find match</button>
+      </div>
+    </div>
+  }
 </section>
