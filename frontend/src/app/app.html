@@ -9,8 +9,8 @@
     </div>
 
     <div class="nav-actions">
-      @if (session.isLoggedIn()) {
-        <span class="username">{{ session.user()?.username }}</span>
+      @if (session.user(); as user) {
+        <a mat-button [routerLink]="['/players', user.username]" routerLinkActive="active">{{ user.username }}</a>
         <button mat-button (click)="logout()">Log out</button>
       } @else {
         <a mat-button routerLink="/login">Log in</a>

@@ -38,7 +38,9 @@
 
       <ng-container matColumnDef="username">
         <th mat-header-cell *matHeaderCellDef>Player</th>
-        <td mat-cell *matCellDef="let row">{{ row.username }}</td>
+          <td mat-cell *matCellDef="let row">
+          <a class="player-link" [attr.href]="'/players/' + row.username">{{ row.username }}</a>
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="rating">

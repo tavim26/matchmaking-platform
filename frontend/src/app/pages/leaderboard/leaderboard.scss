@@ -37,3 +37,14 @@ table {
   text-align: center;
   color: var(--mat-sys-on-surface-variant);
 }
+
+.player-link {
+  color: inherit;
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--mat-sys-primary);
+    text-decoration: underline;
+  }
+}

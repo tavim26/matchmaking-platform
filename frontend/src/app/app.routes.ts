@@ -5,6 +5,7 @@ import { Leaderboard } from './pages/leaderboard/leaderboard';
 import { Play } from './pages/play/play';
 import { Login } from './pages/login/login';
 import { Register } from './pages/register/register';
+import { Profile } from './pages/profile/profile';
 
 export const routes: Routes = [
   { path: '', component: Home },
@@ -12,5 +13,6 @@ export const routes: Routes = [
   { path: 'play', component: Play, canActivate: [authGuard] },
   { path: 'login', component: Login, canActivate: [guestGuard] },
   { path: 'register', component: Register, canActivate: [guestGuard] },
+  { path: 'players/:username', component: Profile },
   { path: '**', redirectTo: '' },
 ];
