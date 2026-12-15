@@ -15,3 +15,12 @@ export interface CurrentMatch {
   team1: MatchPlayer[];
   team2: MatchPlayer[];
 }
+
+export interface ScoreRequest {
+  team1Score: number;
+  team2Score: number;
+}
+
+export interface MessageResponse {
+  message: string;
+}

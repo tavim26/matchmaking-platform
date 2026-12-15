@@ -2,10 +2,22 @@ import { Injectable, effect, inject, signal, untracked } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { merge } from 'rxjs';
 import { AcceptMatchDialog } from '../components/accept-match-dialog/accept-match-dialog';
+import { Team } from '../models/common.models';
 import { CurrentMatch } from '../models/match.models';
 import { MatchService } from './match.service';
 import { RealtimeService } from './realtime.service';
 import { SessionService } from './session.service';
+
+export type MatchOutcome =
+  | {
+      kind: 'completed';
+      yourTeam: Team | null;
+      team1Score: number;
+      team2Score: number;
+      winnerTeam: Team;
+      ratingChange: number;
+    }
+  | { kind: 'disputed' };
 
 @Injectable({ providedIn: 'root' })
 export class CurrentMatchService {
@@ -15,9 +27,11 @@ export class CurrentMatchService {
   private readonly dialog = inject(MatDialog);
 
   private readonly matchState = signal<CurrentMatch | null>(null);
+  private readonly outcomeState = signal<MatchOutcome | null>(null);
   private dialogRef: MatDialogRef<AcceptMatchDialog> | null = null;
 
   readonly match = this.matchState.asReadonly();
+  readonly outcome = this.outcomeState.asReadonly();
 
   constructor() {
     effect(() => {
@@ -25,8 +39,24 @@ export class CurrentMatchService {
         untracked(() => this.refresh());
       } else {
         this.matchState.set(null);
+        this.outcomeState.set(null);
       }
     });
+
+    this.realtime.matchFound$.subscribe(() => this.outcomeState.set(null));
+
+    this.realtime.matchCompleted$.subscribe((event) =>
+      this.outcomeState.set({
+        kind: 'completed',
+        yourTeam: this.matchState()?.yourTeam ?? null,
+        team1Score: event.team1Score,
+        team2Score: event.team2Score,
+        winnerTeam: event.winnerTeam,
+        ratingChange: event.ratingChange,
+      }),
+    );
+
+    this.realtime.matchDisputed$.subscribe(() => this.outcomeState.set({ kind: 'disputed' }));
 
     merge(
       this.realtime.matchFound$,
@@ -46,6 +76,10 @@ export class CurrentMatchService {
     this.matchService.getCurrent().subscribe({
       next: (match) => this.matchState.set(match),
     });
+  }
+
+  clearOutcome(): void {
+    this.outcomeState.set(null);
   }
 
   private syncAcceptDialog(match: CurrentMatch | null): void {

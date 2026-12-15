@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, of, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { CurrentMatch } from '../models/match.models';
+import { CurrentMatch, MessageResponse, ScoreRequest } from '../models/match.models';
 
 @Injectable({ providedIn: 'root' })
 export class MatchService {
@@ -23,5 +23,9 @@ export class MatchService {
 
   decline(matchId: string): Observable<unknown> {
     return this.http.post(`${this.baseUrl}/${matchId}/decline`, {});
+  }
+
+  reportScore(matchId: string, request: ScoreRequest): Observable<MessageResponse> {
+    return this.http.post<MessageResponse>(`${this.baseUrl}/${matchId}/report`, request);
   }
 }

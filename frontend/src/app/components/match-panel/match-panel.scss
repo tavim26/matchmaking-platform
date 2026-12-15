@@ -1,0 +1,71 @@
+.panel {
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--mat-sys-corner-large);
+  overflow: hidden;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.panel-title {
+  font: var(--mat-sys-title-medium);
+}
+
+.panel-hint {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.teams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px;
+  padding: 24px;
+}
+
+.team-title {
+  margin: 0 0 12px;
+  font: var(--mat-sys-label-large);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.player {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: var(--mat-sys-corner-small);
+
+  &.me {
+    background-color: var(--mat-sys-secondary-container);
+    font-weight: 500;
+  }
+}
+
+.rating {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.report {
+  padding: 24px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+
+.score-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 16px;
+
+  mat-form-field {
+    width: 140px;
+  }
+
+  button {
+    height: 56px;
+  }
+}

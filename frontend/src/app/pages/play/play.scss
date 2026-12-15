@@ -26,3 +26,21 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+
+.outcome {
+  font: var(--mat-sys-headline-medium);
+  font-weight: 600;
+}
+
+.win {
+  color: var(--mat-sys-primary);
+}
+
+.loss {
+  color: var(--mat-sys-error);
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}

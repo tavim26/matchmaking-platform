@@ -6,7 +6,34 @@
     <p class="form-message error">{{ message }}</p>
   }
 
-  @if (loading()) {
+  @if (activeMatch(); as match) {
+    <app-match-panel [match]="match" />
+  } @else if (outcome(); as result) {
+    <div class="panel">
+      <div class="panel-body">
+        @if (result.kind === 'completed') {
+          @if (outcomeWon() !== null) {
+            <span class="outcome" [class.win]="outcomeWon()" [class.loss]="!outcomeWon()">
+              {{ outcomeWon() ? 'Victory' : 'Defeat' }}
+            </span>
+          } @else {
+            <span class="outcome">Match finished</span>
+          }
+          <span class="timer">{{ outcomeScore() }}</span>
+          <span class="panel-hint">Rating {{ formatChange(result.ratingChange) }}</span>
+        } @else {
+          <span class="panel-label">Scores differ</span>
+          <span class="panel-hint">A moderator will review the match and decide the result.</span>
+        }
+        <div class="actions">
+          @if (username()) {
+            <a mat-button [routerLink]="['/players', username()]">View profile</a>
+          }
+          <button mat-flat-button (click)="dismissOutcome()">Play again</button>
+        </div>
+      </div>
+    </div>
+  } @else if (loading()) {
     <p class="page-subtitle">Loading...</p>
   } @else if (status(); as queue) {
     <div class="panel">
