@@ -13,6 +13,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Serilog;
+using Microsoft.AspNetCore.HttpOverrides;
 
 namespace Matchmaking.Api;
 
@@ -27,6 +28,7 @@ public static class DependencyInjection
             .AddJwtAuthentication(configuration)
             .AddOpenApiWithBearer()
             .AddFrontendCors(configuration)
+            .AddReverseProxySupport()
             .AddAuthRateLimiting(configuration)
             .AddProblemDetails();
     }
@@ -47,9 +49,9 @@ public static class DependencyInjection
 
     public static WebApplication UseApi(this WebApplication app)
     {
+        app.UseForwardedHeaders();
         app.UseSerilogRequestLogging();
         app.UseExceptionHandler();
-        app.UseStatusCodePages();
 
         if (app.Environment.IsDevelopment())
         {
@@ -97,7 +99,7 @@ public static class DependencyInjection
 
     private static IServiceCollection AddBackgroundWorkers(this IServiceCollection services)
     {
-        services.AddHostedService<LockReconciliationStartup>();
+        services.AddHostedService<LockReconciliationWorker>();
         services.AddHostedService<MatchmakingWorker>();
         services.AddHostedService<AcceptanceExpiryWorker>();
         services.AddHostedService<ReportDeadlineWorker>();
@@ -198,6 +200,23 @@ public static class DependencyInjection
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials()));
+
+        return services;
+    }
+    
+    
+    private static IServiceCollection AddReverseProxySupport(this IServiceCollection services)
+    {
+        services.Configure<ForwardedHeadersOptions>(options =>
+        {
+            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+
+            // nginx has no fixed address inside the Docker network, so any proxy is trusted.
+            // This is safe only because port 8080 is not reachable from outside (see docker-compose).
+            options.KnownIPNetworks.Clear();
+            options.KnownProxies.Clear();
+            options.ForwardLimit = 1;
+        });
 
         return services;
     }

@@ -1,4 +1,5 @@
 using Matchmaking.Application.Abstractions;
+using Matchmaking.Application.Auth;
 using Matchmaking.Application.Notifications;
 using Matchmaking.Application.Queue;
 using Matchmaking.Domain.Entities;
@@ -10,7 +11,8 @@ namespace Matchmaking.Application.Moderation;
 public class ModerationCaseService(
     IAppDbContext db,
     IMatchmakingQueue queue,
-    IModerationNotifier notifier) : IModerationCaseService
+    IModerationNotifier notifier,
+    IIdentityService identityService) : IModerationCaseService
 {
     public async Task<IReadOnlyList<CaseSummaryDto>> GetCasesAsync(
         CaseStatus status, CancellationToken cancellationToken) =>
@@ -89,8 +91,7 @@ public class ModerationCaseService(
             player, reports, matches, sanctions, SanctionLadder.Suggest(sanctions.Count));
     }
 
-    public async Task<(ResolveCaseResult Result, SanctionDto? Sanction)> ResolveAsync(
-        Guid caseId, Guid moderatorId, ResolveCaseRequest request, CancellationToken cancellationToken)
+    public async Task<(ResolveCaseResult Result, SanctionDto? Sanction)> ResolveAsync(Guid caseId, Guid moderatorId, ResolveCaseRequest request, CancellationToken cancellationToken)
     {
         var playerId = await db.ModerationCases
             .AsNoTracking()
@@ -100,6 +101,10 @@ public class ModerationCaseService(
 
         if (playerId is null)
             return (ResolveCaseResult.NotFound, null);
+        
+        // Moderators and admins cannot be sanctioned through a case; the case can still be dismissed
+        if (request.Sanction is not null && await identityService.IsStaffAsync(playerId.Value))
+            return (ResolveCaseResult.ProtectedPlayer, null);
 
         var now = DateTime.UtcNow;
         var sanctionType = request.Sanction;

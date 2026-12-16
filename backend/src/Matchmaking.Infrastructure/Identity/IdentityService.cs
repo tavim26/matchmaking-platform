@@ -87,4 +87,35 @@ public class IdentityService(
         logger.LogInformation("{Username} promoted to moderator", user.UserName);
         return PromoteResult.Promoted;
     }
+    
+    public async Task<bool> IsStaffAsync(Guid userId)
+    {
+        var user = await userManager.FindByIdAsync(userId.ToString());
+        if (user is null)
+            return false;
+
+        var roles = await userManager.GetRolesAsync(user);
+        return roles.Contains(Roles.Moderator) || roles.Contains(Roles.Admin);
+    }
+
+    public async Task<UnbanResult> UnbanAsync(string username)
+    {
+        var player = await db.Players
+            .AsNoTracking()
+            .Where(p => p.Username == username)
+            .Select(p => new { p.Id, p.IsBanned })
+            .FirstOrDefaultAsync();
+
+        if (player is null)
+            return UnbanResult.NotFound;
+        if (!player.IsBanned)
+            return UnbanResult.NotBanned;
+
+        await db.Players
+            .Where(p => p.Id == player.Id)
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.IsBanned, false));
+
+        logger.LogInformation("{Username} was unbanned", username);
+        return UnbanResult.Unbanned;
+    }
 }

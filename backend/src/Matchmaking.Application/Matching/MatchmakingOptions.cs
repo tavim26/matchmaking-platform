@@ -9,10 +9,10 @@ public class MatchmakingOptions
     public int AcceptTimeoutSeconds { get; init; } = 20;
     public int PenaltySeconds { get; init; } = 60;
     public int ExpiryCheckIntervalSeconds { get; init; } = 1;
-    
     public int ReportTimeoutMinutes { get; init; } = 30;
-    
     public int ReportCheckIntervalSeconds { get; init; } = 30;
+    
+    public int LockReconcileIntervalMinutes { get; init; } = 5;
 
     public int WindowFor(TimeSpan waited) =>
         (int)Math.Min(
