@@ -70,8 +70,7 @@ public class MatchAcceptanceService(
         return overdue.Count;
     }
 
-    private Task<bool> IsParticipantAsync(Guid matchId, Guid playerId, CancellationToken cancellationToken) =>
-        db.MatchParticipants.AnyAsync(p => p.MatchId == matchId && p.PlayerId == playerId, cancellationToken);
+    private Task<bool> IsParticipantAsync(Guid matchId, Guid playerId, CancellationToken cancellationToken) => db.MatchParticipants.AnyAsync(p => p.MatchId == matchId && p.PlayerId == playerId, cancellationToken);
 
     // Records the answer only if the player has not answered yet and the match is still open
     private async Task<bool> TryAnswerAsync(
@@ -91,6 +90,8 @@ public class MatchAcceptanceService(
         return updated > 0;
     }
 
+    
+    
     private async Task CancelAsync(Guid matchId, bool expired, CancellationToken cancellationToken)
     {
         // Only the caller that flips the status handles the cancellation, so it runs exactly once
@@ -126,18 +127,36 @@ public class MatchAcceptanceService(
                 TimeSpan.FromSeconds(options.PenaltySeconds));
         }
 
+        // A player banned or suspended while the match was pending must not go back to the queue
+        var now = DateTime.UtcNow;
+        var otherIds = others.Select(p => p.PlayerId).ToList();
+        var blocked = (await db.Players
+                .AsNoTracking()
+                .Where(p => otherIds.Contains(p.Id) && (p.IsBanned || p.SuspendedUntil > now))
+                .Select(p => p.Id)
+                .ToListAsync(cancellationToken))
+            .ToHashSet();
+
+        var requeue = others.Where(p => !blocked.Contains(p.PlayerId)).ToList();
+
         // Keeping the original join time puts them ahead of newer players
-        if (others.Count > 0)
+        if (requeue.Count > 0)
         {
             await queue.RequeueAsync(
-                others.Select(p => new QueuedPlayer(p.PlayerId, p.RatingAtStart, p.QueueJoinedAt)).ToList(),
+                requeue.Select(p => new QueuedPlayer(p.PlayerId, p.RatingAtStart, p.QueueJoinedAt)).ToList(),
                 match.Mode);
         }
+
+        if (blocked.Count > 0)
+            await queue.ReleaseMatchLocksAsync(blocked.ToList(), matchId);
 
         foreach (var offender in offenders)
             await notifier.MatchCancelledAsync(offender.PlayerId, new MatchCancelledDto(matchId, false, true));
 
         foreach (var other in others)
-            await notifier.MatchCancelledAsync(other.PlayerId, new MatchCancelledDto(matchId, true, false));
+        {
+            await notifier.MatchCancelledAsync(
+                other.PlayerId, new MatchCancelledDto(matchId, !blocked.Contains(other.PlayerId), false));
+        }
     }
 }

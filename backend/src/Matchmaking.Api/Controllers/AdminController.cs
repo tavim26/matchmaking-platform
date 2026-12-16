@@ -16,4 +16,14 @@ public class AdminController(IIdentityService identityService) : ApiControllerBa
             PromoteResult.AlreadyModerator => Ok(new { message = "Player is already a moderator." }),
             _ => Fail(StatusCodes.Status404NotFound, "Player not found.")
         };
+    
+    
+    [HttpPost("players/{username}/unban")]
+    public async Task<IActionResult> Unban(string username) =>
+        await identityService.UnbanAsync(username) switch
+        {
+            UnbanResult.Unbanned => Ok(new { message = $"{username} is no longer banned." }),
+            UnbanResult.NotBanned => Ok(new { message = "Player is not banned." }),
+            _ => Fail(StatusCodes.Status404NotFound, "Player not found.")
+        };
 }

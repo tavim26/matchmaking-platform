@@ -99,7 +99,7 @@ public static class DependencyInjection
 
     private static IServiceCollection AddBackgroundWorkers(this IServiceCollection services)
     {
-        services.AddHostedService<LockReconciliationStartup>();
+        services.AddHostedService<LockReconciliationWorker>();
         services.AddHostedService<MatchmakingWorker>();
         services.AddHostedService<AcceptanceExpiryWorker>();
         services.AddHostedService<ReportDeadlineWorker>();

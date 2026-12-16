@@ -12,6 +12,13 @@ public enum PromoteResult
     NotFound
 }
 
+public enum UnbanResult
+{
+    Unbanned,
+    NotBanned,
+    NotFound
+}
+
 public record AuthResult<T>(T? Value, IReadOnlyList<string> Errors)
 {
     public bool Succeeded => Errors.Count == 0;

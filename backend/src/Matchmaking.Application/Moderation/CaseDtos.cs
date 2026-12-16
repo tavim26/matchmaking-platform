@@ -31,5 +31,7 @@ public enum ResolveCaseResult
 {
     Resolved,
     NotFound,
-    AlreadyResolved
+    AlreadyResolved,
+    ProtectedPlayer
 }
+

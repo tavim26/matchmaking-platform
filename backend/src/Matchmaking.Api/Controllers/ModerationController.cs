@@ -57,8 +57,10 @@ public class ModerationController(
                 message = sanction is null ? "Case dismissed." : $"{sanction.Type} applied.",
                 sanction
             }),
+            ResolveCaseResult.ProtectedPlayer => Fail(StatusCodes.Status403Forbidden, "Moderators and admins cannot be sanctioned."),
             ResolveCaseResult.AlreadyResolved => Fail(StatusCodes.Status409Conflict, "This case is already resolved."),
             _ => Fail(StatusCodes.Status404NotFound, "Case not found.")
+            
         };
     }
 }
