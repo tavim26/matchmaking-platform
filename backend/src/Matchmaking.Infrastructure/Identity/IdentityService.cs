@@ -3,6 +3,7 @@ using Matchmaking.Domain.Constants;
 using Matchmaking.Domain.Entities;
 using Matchmaking.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
 namespace Matchmaking.Infrastructure.Identity;
@@ -51,9 +52,19 @@ public class IdentityService(
         var result = await signInManager.CheckPasswordSignInAsync(user, request.Password, lockoutOnFailure: true);
         if (result.IsLockedOut)
             logger.LogWarning("Account {UserId} is locked out", user.Id);
-
         if (!result.Succeeded)
             return AuthResult<LoginResponse>.Failure(InvalidCredentials);
+        
+        var isBanned = await db.Players
+            .AsNoTracking()
+            .Where(p => p.Id == user.Id)
+            .Select(p => p.IsBanned)
+            .FirstOrDefaultAsync();
+        if (isBanned)
+        {
+            logger.LogInformation("Banned account {UserId} tried to log in", user.Id);
+            return AuthResult<LoginResponse>.Failure("This account is banned.");
+        }
 
         var roles = await userManager.GetRolesAsync(user);
         return AuthResult<LoginResponse>.Success(new LoginResponse(tokenService.CreateToken(user, roles)));

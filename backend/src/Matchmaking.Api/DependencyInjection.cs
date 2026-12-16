@@ -106,42 +106,59 @@ public static class DependencyInjection
     }
 
     private static IServiceCollection AddJwtAuthentication(this IServiceCollection services, IConfiguration configuration)
-    {
-        var jwt = JwtSettings.Load(configuration);
+{
+    var jwt = JwtSettings.Load(configuration);
 
-        services
-            .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-            .AddJwtBearer(options =>
+    services
+        .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+        .AddJwtBearer(options =>
+        {
+            // Keep claim names exactly as written in the token ("sub", "role", ...)
+            options.MapInboundClaims = false;
+
+            options.Events = new JwtBearerEvents
             {
-                // Keep claim names exactly as written in the token ("sub", "role", ...)
-                options.MapInboundClaims = false;
-
-                options.Events = new JwtBearerEvents
+                OnMessageReceived = context =>
                 {
-                    OnMessageReceived = context =>
+                    var token = context.Request.Query["access_token"];
+                    if (!string.IsNullOrEmpty(token) && context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+                        context.Token = token;
+
+                    return Task.CompletedTask;
+                },
+
+                // A token issued before a ban must stop working right away, for the API and the hub
+                OnTokenValidated = async context =>
+                {
+                    if (!Guid.TryParse(context.Principal?.FindFirst("sub")?.Value, out var playerId))
                     {
-                        var token = context.Request.Query["access_token"];
-                        if (!string.IsNullOrEmpty(token) && context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
-                            context.Token = token;
-
-                        return Task.CompletedTask;
+                        context.Fail("Invalid token.");
+                        return;
                     }
-                };
 
-                options.TokenValidationParameters = new TokenValidationParameters
-                {
-                    ValidIssuer = jwt.Issuer,
-                    ValidAudience = jwt.Audience,
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
-                    NameClaimType = "unique_name",
-                    RoleClaimType = "role"
-                };
-            });
+                    var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+                    var isBanned = await db.Players
+                        .AsNoTracking()
+                        .AnyAsync(p => p.Id == playerId && p.IsBanned, context.HttpContext.RequestAborted);
 
-        services.AddAuthorization();
+                    if (isBanned)
+                        context.Fail("This account is banned.");
+                }
+            };
 
-        return services;
-    }
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidIssuer = jwt.Issuer,
+                ValidAudience = jwt.Audience,
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
+                NameClaimType = "unique_name",
+                RoleClaimType = "role"
+            };
+        });
+
+    services.AddAuthorization();
+    return services;
+}
 
     private static IServiceCollection AddOpenApiWithBearer(this IServiceCollection services)
     {
