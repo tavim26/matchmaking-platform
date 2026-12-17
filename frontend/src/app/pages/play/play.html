@@ -1,15 +1,15 @@
-<section class="page page--wide">
+<section class="page">
   <h1 class="page-title">Play</h1>
   <p class="page-subtitle">Join the queue and get matched with players of similar rating.</p>
 
   @for (message of errors(); track message) {
-    <p class="form-message error">{{ message }}</p>
+    <p class="form-message error" animate.enter="slide-up">{{ message }}</p>
   }
 
   @if (activeMatch(); as match) {
-    <app-match-panel [match]="match" />
+    <app-match-panel [match]="match" animate.enter="slide-up" />
   } @else if (outcome(); as result) {
-    <div class="panel surface-card">
+    <div class="panel surface-card" animate.enter="scale-in">
       <div class="panel-body">
         @if (result.kind === 'completed') {
           @if (outcomeWon() !== null) {
@@ -27,23 +27,20 @@
         }
 
         <div class="actions">
-          @if (result.players.length > 0) 
-          {
+          @if (result.players.length > 0) {
             <button mat-button (click)="reportPlayer()">Report a player</button>
           }
-          @if (username()) 
-          {
+          @if (username()) {
             <a mat-button [routerLink]="['/players', username()]">View profile</a>
           }
           <button mat-flat-button (click)="dismissOutcome()">Play again</button>
         </div>
-
       </div>
     </div>
   } @else if (loading()) {
-    <p class="page-subtitle">Loading...</p>
+    <p class="page-subtitle" animate.enter="fade-in">Loading...</p>
   } @else if (status(); as queue) {
-    <div class="panel surface-card" >
+    <div class="panel surface-card" animate.enter="scale-in">
       <mat-progress-bar mode="indeterminate" />
       <div class="panel-body">
         <span class="panel-label">Searching for a {{ gameModeLabel(queue.mode) }} match</span>
@@ -53,7 +50,7 @@
       </div>
     </div>
   } @else {
-    <div class="panel surface-card">
+    <div class="panel surface-card" animate.enter="scale-in">
       <div class="panel-body">
         <span class="panel-label">Choose a game mode</span>
         <mat-button-toggle-group

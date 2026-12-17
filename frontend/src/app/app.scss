@@ -4,6 +4,8 @@
   position: sticky;
   top: 0;
   z-index: 20;
+  // Keeps the header still while the page content animates between routes.
+  view-transition-name: navbar;
   background-color: color-mix(in srgb, var(--mat-sys-surface) 80%, transparent);
   backdrop-filter: saturate(180%) blur(12px);
   border-bottom: 1px solid transparent;

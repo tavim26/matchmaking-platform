@@ -10,7 +10,7 @@
     </p>
 
     @for (report of data.items; track report.id) {
-      <article class="report surface-card">
+      <article class="report surface-card" animate.enter="slide-up" [style.--i]="$index">
         <div class="report-header">
           <a class="report-player" [routerLink]="['/players', report.reportedUsername]">
             {{ report.reportedUsername }}

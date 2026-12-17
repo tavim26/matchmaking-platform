@@ -1,4 +1,4 @@
-<section class="page">
+<section class="page page--wide">
   @if (profileError()) {
     <p class="form-message error">{{ profileError() }}</p>
   } @else if (profile(); as player) {
@@ -6,19 +6,19 @@
     <p class="page-subtitle">Member since {{ player.createdAt | date: 'MMMM y' }}</p>
 
     <div class="stats">
-      <div class="stat surface-card">
+      <div class="stat surface-card" animate.enter="slide-up" style="--i: 0">
         <span class="stat-label">Rating</span>
         <span class="stat-value">{{ player.rating }}</span>
       </div>
-      <div class="stat surface-card">
+      <div class="stat surface-card" animate.enter="slide-up" style="--i: 1">
         <span class="stat-label">Rank</span>
         <span class="stat-value">#{{ player.rank }}</span>
       </div>
-      <div class="stat surface-card">
+      <div class="stat surface-card" animate.enter="slide-up" style="--i: 2">
         <span class="stat-label">Win rate</span>
         <span class="stat-value">{{ player.winRate }}%</span>
       </div>
-      <div class="stat surface-card">
+      <div class="stat surface-card" animate.enter="slide-up" style="--i: 3">
         <span class="stat-label">Matches</span>
         <span class="stat-value">{{ player.wins }} / {{ player.matchesPlayed }}</span>
         <span class="stat-hint">wins / played</span>
@@ -28,7 +28,7 @@
     <h2 class="section-title">Rating history</h2>
 
     @if (ratingPoints().length > 0) {
-      <app-rating-chart [points]="ratingPoints()" />
+      <app-rating-chart [points]="ratingPoints()" animate.enter="fade-in" />
     } @else {
       <p class="empty">No rating changes yet.</p>
     }
