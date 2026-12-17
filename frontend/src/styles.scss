@@ -78,6 +78,10 @@ h3 {
   padding: var(--space-12) var(--space-6);
 }
 
+.page--wide {
+  max-width: var(--page-width-wide);
+}
+
 .page-title {
   font: var(--mat-sys-headline-medium);
   font-weight: 700;
