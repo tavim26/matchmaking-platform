@@ -98,7 +98,7 @@ export class CaseDialog {
       })
       .subscribe({
         next: (response) => {
-          this.snackBar.open(response.message, undefined, { duration: 5000 });
+          this.snackBar.open(response.message, undefined, { duration: 5000, panelClass: 'snack-success' });
           this.dialogRef.close(true);
         },
         error: (error: HttpErrorResponse) => {

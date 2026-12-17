@@ -1,5 +1,3 @@
-// Motion system: keyframes, enter classes (for animate.enter), route transitions,
-// micro-interactions. Everything is switched off for prefers-reduced-motion.
 
 // ---------- Keyframes ----------
 
@@ -30,7 +28,6 @@
 }
 
 // ---------- Enter classes ----------
-// Use as animate.enter="slide-up". For lists, set [style.--i]="$index" to stagger.
 
 .fade-in,
 .slide-up,
@@ -57,7 +54,7 @@
   animation: fade-out var(--motion-fast) var(--ease-standard) both;
 }
 
-// ---------- Route transitions (View Transitions API) ----------
+// ---------- Route transitions ----------
 
 ::view-transition-old(root) {
   animation: fade-out 120ms var(--ease-standard) both;
@@ -83,7 +80,6 @@
   }
 }
 
-// Small "press" feedback on every Material button
 .mat-mdc-button-base {
   transition: transform var(--motion-fast) var(--ease-standard);
 

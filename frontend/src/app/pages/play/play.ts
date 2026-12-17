@@ -18,10 +18,11 @@ import { formatDuration, parseUtc } from '../../utils/date';
 import { gameModeLabel } from '../../utils/game-mode';
 import { MatDialog } from '@angular/material/dialog';
 import { ReportPlayerDialog } from '../../components/report-player-dialog/report-player-dialog';
+import { Skeleton } from '../../components/skeleton/skeleton';
 
 @Component({
   selector: 'app-play',
-  imports: [RouterLink, MatButtonModule, MatButtonToggleModule, MatProgressBarModule, MatchPanel],
+  imports: [RouterLink, MatButtonModule, MatButtonToggleModule, MatProgressBarModule, MatchPanel, Skeleton],
   templateUrl: './play.html',
   styleUrl: './play.scss',
 })

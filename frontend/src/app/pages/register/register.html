@@ -43,7 +43,10 @@
     </mat-form-field>
 
     <button mat-flat-button type="submit" [disabled]="loading()">
-      {{ loading() ? 'Creating account...' : 'Sign up' }}
+        @if (loading()) {
+        <span class="btn-spinner" aria-hidden="true"></span>
+      }
+      Sign up
     </button>
   </form>
 

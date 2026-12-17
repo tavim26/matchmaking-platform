@@ -30,7 +30,10 @@
     </mat-form-field>
 
     <button mat-flat-button type="submit" [disabled]="loading()">
-      {{ loading() ? 'Logging in...' : 'Log in' }}
+      @if (loading()) {
+        <span class="btn-spinner" aria-hidden="true"></span>
+        }
+        Log in
     </button>
   </form>
 

@@ -9,10 +9,12 @@ import { RatingChart } from '../../components/rating-chart/rating-chart';
 import { MatchHistoryEntry, PlayerProfile, RatingPoint } from '../../models/player.models';
 import { PlayerService } from '../../services/player.service';
 import { gameModeLabel } from '../../utils/game-mode';
+import { Skeleton } from '../../components/skeleton/skeleton';
+import { EmptyState } from '../../components/empty-state/empty-state';
 
 @Component({
   selector: 'app-profile',
-  imports: [DatePipe, MatPaginatorModule, MatTableModule, RatingChart],
+  imports: [DatePipe, MatPaginatorModule, MatTableModule, RatingChart, Skeleton, EmptyState],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
 })

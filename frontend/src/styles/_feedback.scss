@@ -1,0 +1,95 @@
+@use '@angular/material' as mat;
+
+// Feedback: inline messages, button spinners and snackbar colors.
+
+// ---------- Inline messages ----------
+
+.form-message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  font: var(--mat-sys-body-medium);
+  animation: slide-up var(--motion-base) var(--ease-standard) both;
+
+  // Icon from the Material Symbols font, so templates stay unchanged
+  &::before {
+    flex: none;
+    font-family: 'Material Symbols Outlined';
+    font-size: 20px;
+    line-height: 20px;
+  }
+
+  &.error {
+    background-color: var(--mat-sys-error-container);
+    color: var(--mat-sys-on-error-container);
+
+    &::before {
+      content: 'error';
+    }
+  }
+
+  &.success {
+    background-color: var(--mat-sys-secondary-container);
+    color: var(--mat-sys-on-secondary-container);
+
+    &::before {
+      content: 'check_circle';
+    }
+  }
+}
+
+// ---------- Spinner inside buttons ----------
+
+.btn-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: var(--space-2);
+  vertical-align: -3px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ---------- Snackbars ----------
+// Pass panelClass: 'snack-success' | 'snack-error' | 'snack-info'.
+
+.snack-success {
+  @include mat.snack-bar-overrides(
+    (
+      container-color: var(--mat-sys-primary-container),
+      supporting-text-color: var(--mat-sys-on-primary-container),
+      button-color: var(--mat-sys-primary),
+    )
+  );
+}
+
+.snack-error {
+  @include mat.snack-bar-overrides(
+    (
+      container-color: var(--mat-sys-error-container),
+      supporting-text-color: var(--mat-sys-on-error-container),
+      button-color: var(--mat-sys-error),
+    )
+  );
+}
+
+.snack-info {
+  @include mat.snack-bar-overrides(
+    (
+      container-color: var(--mat-sys-inverse-surface),
+      supporting-text-color: var(--mat-sys-inverse-on-surface),
+      button-color: var(--mat-sys-inverse-primary),
+    )
+  );
+}

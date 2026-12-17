@@ -4,10 +4,12 @@ import { RouterLink } from '@angular/router';
 import { MyReports } from '../../models/moderation.models';
 import { ReportService } from '../../services/report.service';
 import { reportCategoryLabel } from '../../utils/report-category';
+import { EmptyState } from '../../components/empty-state/empty-state';
+import { Skeleton } from '../../components/skeleton/skeleton';
 
 @Component({
   selector: 'app-reports',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, Skeleton, EmptyState],
   templateUrl: './reports.html',
   styleUrl: './reports.scss',
 })

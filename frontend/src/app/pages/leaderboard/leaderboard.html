@@ -61,9 +61,17 @@
       ></tr>
     </table>
 
-    @if (!loading() && rows().length === 0 && !error()) {
-      <p class="empty">No players found.</p>
-    }
+    @if (loading() && rows().length === 0) 
+    {
+      <app-skeleton variant="table" [count]="8" />
+    } 
+    @else if (!loading() && rows().length === 0 && !error()) 
+    {
+      <app-empty-state
+      icon="person_search"
+      title="No players found"
+      [text]="search() ? 'Try another name.' : 'Nobody has played in this ranking yet.'"/>
+   }
 
     <mat-paginator
       [length]="totalCount()"

@@ -15,8 +15,12 @@
       <button mat-flat-button (click)="resolve(dispute)">Resolve</button>
     </div>
   } @empty {
-    <p class="empty-note">No disputes to resolve.</p>
+    <app-empty-state
+      icon="task_alt"
+      title="No disputes to resolve"
+      text="Every match result is settled."
+    />
   }
 } @else {
-  <p class="empty-note">Loading...</p>
+  <app-skeleton variant="rows" [count]="3" />
 }

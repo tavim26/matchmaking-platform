@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -7,12 +8,13 @@ import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
+import { EmptyState } from '../../components/empty-state/empty-state';
+import { Skeleton } from '../../components/skeleton/skeleton';
 import { PagedResult } from '../../models/common.models';
 import { Season } from '../../models/season.models';
 import { PlayerService } from '../../services/player.service';
 import { SeasonService } from '../../services/season.service';
 import { SessionService } from '../../services/session.service';
-import { RouterLink } from '@angular/router';
 
 interface LeaderboardRow {
   rank: number;
@@ -31,11 +33,15 @@ interface LeaderboardRow {
     MatPaginatorModule,
     MatSelectModule,
     MatTableModule,
-    RouterLink
+    RouterLink,
+    Skeleton,
+    EmptyState,
   ],
   templateUrl: './leaderboard.html',
   styleUrl: './leaderboard.scss',
 })
+
+
 export class Leaderboard {
   private readonly playerService = inject(PlayerService);
   private readonly seasonService = inject(SeasonService);

@@ -72,7 +72,7 @@ export class ReportPlayerDialog {
       })
       .subscribe({
         next: () => {
-          this.snackBar.open('Report submitted. Thank you.', undefined, { duration: 5000 });
+          this.snackBar.open('Report submitted. Thank you.', undefined, { duration: 5000, panelClass: 'snack-success' });
           this.dialogRef.close(true);
         },
         error: (error: HttpErrorResponse) => {

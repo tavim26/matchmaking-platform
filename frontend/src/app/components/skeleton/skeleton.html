@@ -1,0 +1,34 @@
+@switch (variant()) {
+  @case ('rows') {
+    @for (i of items(); track i) {
+      <div class="sk-row surface-card" [style.--i]="i">
+        <div class="sk-lines">
+          <span class="sk sk-line" style="width: 40%"></span>
+          <span class="sk sk-line sk-line--small" style="width: 65%"></span>
+        </div>
+        <span class="sk sk-pill"></span>
+      </div>
+    }
+  }
+  @case ('cards') {
+    @for (i of items(); track i) {
+      <div class="sk-card surface-card" [style.--i]="i">
+        <span class="sk sk-line sk-line--small" style="width: 50%"></span>
+        <span class="sk sk-line sk-line--big" style="width: 70%"></span>
+      </div>
+    }
+  }
+  @case ('table') {
+    @for (i of items(); track i) {
+      <div class="sk-table-row" [style.--i]="i">
+        <span class="sk sk-line" style="width: 24px"></span>
+        <span class="sk sk-line" style="width: 30%"></span>
+        <span class="sk sk-line" style="width: 15%"></span>
+        <span class="sk sk-line" style="width: 10%"></span>
+      </div>
+    }
+  }
+  @case ('block') {
+    <div class="sk sk-block" [style.height.px]="height()"></div>
+  }
+}

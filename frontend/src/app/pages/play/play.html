@@ -38,7 +38,7 @@
       </div>
     </div>
   } @else if (loading()) {
-    <p class="page-subtitle" animate.enter="fade-in">Loading...</p>
+    <app-skeleton class="panel" variant="block" [height]="260" />
   } @else if (status(); as queue) {
     <div class="panel surface-card" animate.enter="scale-in">
       <mat-progress-bar mode="indeterminate" />
@@ -62,7 +62,12 @@
             <mat-button-toggle [value]="mode">{{ gameModeLabel(mode) }}</mat-button-toggle>
           }
         </mat-button-toggle-group>
-        <button mat-flat-button [disabled]="busy()" (click)="join()">Find match</button>
+        <button mat-flat-button [disabled]="busy()" (click)="join()">
+          @if (busy()) {
+          <span class="btn-spinner" aria-hidden="true"></span> 
+          }
+          Find match
+        </button>
       </div>
     </div>
   }

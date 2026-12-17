@@ -27,10 +27,19 @@
 
     <h2 class="section-title">Rating history</h2>
 
-    @if (ratingPoints().length > 0) {
+    @if (ratingPoints().length > 0) 
+    {
       <app-rating-chart [points]="ratingPoints()" animate.enter="fade-in" />
-    } @else {
-      <p class="empty">No rating changes yet.</p>
+    } 
+    @else 
+    {
+      <div class="surface-card">
+        <app-empty-state
+          icon="show_chart"
+          title="No rating changes yet"
+          text="The chart appears after the first completed match."
+        />
+      </div>
     }
 
     <h2 class="section-title section-spaced">Match history</h2>
@@ -68,9 +77,14 @@
         <tr mat-row *matRowDef="let row; columns: columns"></tr>
       </table>
 
-      @if (!loadingMatches() && matches().length === 0) {
-        <p class="empty">No matches played yet.</p>
-      }
+      @if (loadingMatches() && matches().length === 0) 
+      {
+       <app-skeleton variant="table" [count]="5" />
+      } 
+      @else if (!loadingMatches() && matches().length === 0) 
+      {
+        <app-empty-state icon="sports_esports" title="No matches played yet" />
+    }
 
       <mat-paginator
         [length]="totalMatches()"
@@ -80,7 +94,11 @@
         (page)="onPage($event)"
       />
     </div>
-  } @else {
-    <p class="page-subtitle">Loading...</p>
+  } 
+  @else 
+  {
+    <app-skeleton variant="block" [height]="36" style="max-width: 240px; margin-bottom: 40px" />
+    <app-skeleton variant="cards" [count]="4" style="margin-bottom: 40px" />
+    <app-skeleton variant="block" [height]="280" />
   }
 </section>

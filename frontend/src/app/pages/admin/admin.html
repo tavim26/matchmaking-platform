@@ -45,7 +45,10 @@
 
       <div>
         <button mat-flat-button type="submit" [disabled]="seasonBusy()">
-          {{ seasonBusy() ? 'Creating...' : 'Create season' }}
+          @if (seasonBusy()) {
+          <span class="btn-spinner" aria-hidden="true"></span>
+          }
+          Create season
         </button>
       </div>
     </form>
@@ -70,7 +73,10 @@
 
       <div>
         <button mat-flat-button type="submit" [disabled]="moderatorBusy()">
-          {{ moderatorBusy() ? 'Promoting...' : 'Promote' }}
+          @if (moderatorBusy()) {
+          <span class="btn-spinner" aria-hidden="true"></span>
+          }
+          Promote
         </button>
       </div>
     </form>

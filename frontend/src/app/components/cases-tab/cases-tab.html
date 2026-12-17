@@ -26,8 +26,12 @@
       </button>
     </div>
   } @empty {
-    <p class="empty-note">No {{ status().toLowerCase() }} cases.</p>
+    <app-empty-state
+      [icon]="status() === 'Open' ? 'task_alt' : 'inventory_2'"
+      [title]="status() === 'Open' ? 'No open cases' : 'No resolved cases'"
+      [text]="status() === 'Open' ? 'All reported players have been reviewed.' : ''"
+    />
   }
 } @else {
-  <p class="empty-note">Loading...</p>
+  <app-skeleton variant="rows" [count]="3" />
 }

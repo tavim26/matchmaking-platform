@@ -6,10 +6,12 @@ import { Dispute } from '../../models/moderation.models';
 import { ModerationService } from '../../services/moderation.service';
 import { gameModeLabel } from '../../utils/game-mode';
 import { ResolveDisputeDialog } from '../resolve-dispute-dialog/resolve-dispute-dialog';
+import { EmptyState } from '../empty-state/empty-state';
+import { Skeleton } from '../skeleton/skeleton';
 
 @Component({
   selector: 'app-disputes-tab',
-  imports: [DatePipe, MatButtonModule],
+  imports: [DatePipe, MatButtonModule, EmptyState, Skeleton],
   templateUrl: './disputes-tab.html',
 })
 export class DisputesTab {

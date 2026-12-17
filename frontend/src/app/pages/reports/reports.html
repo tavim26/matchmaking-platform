@@ -21,9 +21,13 @@
         <p class="report-description">{{ report.description }}</p>
       </article>
     } @empty {
-      <p class="empty">You have not reported anyone.</p>
+      <app-empty-state
+        icon="flag"
+        title="No reports yet"
+        text="You can report a player from the match screen."
+      />
     }
   } @else {
-    <p class="page-subtitle">Loading...</p>
+    <app-skeleton variant="rows" [count]="3" />
   }
 </section>
