@@ -1,7 +1,5 @@
 .chart-wrapper {
   position: relative;
   height: 280px;
-  padding: 16px;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: var(--mat-sys-corner-large);
+  padding: var(--space-4);
 }

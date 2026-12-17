@@ -10,6 +10,7 @@ import {
 } from 'chart.js';
 import { RatingPoint } from '../../models/player.models';
 import { gameModeLabel } from '../../utils/game-mode';
+import { ThemeService } from '../../services/theme.service';
 
 Chart.register(LineController, LineElement, PointElement, CategoryScale, LinearScale, Tooltip);
 
@@ -22,10 +23,16 @@ export class RatingChart {
   readonly points = input.required<RatingPoint[]>();
 
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('chartCanvas');
+  private readonly theme = inject(ThemeService);
   private chart: Chart | null = null;
 
   constructor() {
-    effect(() => this.draw(this.points()));
+    effect(() => {
+      // Reading isDark() makes the chart redraw with the new colors when the theme changes.
+      this.theme.isDark();
+      this.draw(this.points());
+    });
+    
     inject(DestroyRef).onDestroy(() => this.chart?.destroy());
   }
 

@@ -19,6 +19,17 @@
     </div>
 
     <div class="nav-actions">
+
+      <button
+        mat-icon-button
+        type="button"
+        [attr.aria-label]="themeLabel()"
+        [attr.title]="themeLabel()"
+        (click)="theme.cycle()"
+      >
+        <mat-icon>{{ themeIcon() }}</mat-icon>
+      </button>
+
       @if (session.user(); as user) {
         <a mat-button [routerLink]="['/players', user.username]" routerLinkActive="active">{{ user.username }}</a>
         <button mat-button (click)="logout()">Log out</button>

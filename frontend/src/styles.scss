@@ -4,6 +4,8 @@
 
 html {
   height: 100%;
+  color-scheme: light dark;
+
   @include mat.theme(
     (
       color: (
@@ -13,19 +15,61 @@ html {
       typography: (
         plain-family: 'Inter, sans-serif',
         brand-family: 'Inter, sans-serif',
+        bold-weight: 700,
+        medium-weight: 600,
       ),
       density: 0,
+    )
+  );
+
+  // Component tweaks on top of the Material theme.
+  @include mat.button-overrides(
+    (
+      filled-label-text-weight: 600,
+      outlined-label-text-weight: 600,
+      text-label-text-weight: 500,
+    )
+  );
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: var(--radius-md),
+    )
+  );
+  @include mat.table-overrides(
+    (
+      background-color: transparent,
+    )
+  );
+  @include mat.paginator-overrides(
+    (
+      container-background-color: transparent,
     )
   );
 }
 
 body {
-  color-scheme: light dark;
   background-color: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  accent-color: var(--mat-sys-primary);
   margin: 0;
   min-height: 100%;
+  transition:
+    background-color var(--motion-base) var(--ease-standard),
+    color var(--motion-base) var(--ease-standard);
+}
+
+::selection {
+  background-color: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.01em;
 }
 
 .page {
@@ -36,6 +80,8 @@ body {
 
 .page-title {
   font: var(--mat-sys-headline-medium);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   margin: 0 0 8px;
 }
 
