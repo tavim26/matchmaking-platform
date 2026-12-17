@@ -1,4 +1,6 @@
 @use '@angular/material' as mat;
+@use 'styles/tokens';
+@use 'styles/surfaces';
 
 html {
   height: 100%;
@@ -27,9 +29,9 @@ body {
 }
 
 .page {
-  max-width: 960px;
+  max-width: var(--page-width);
   margin: 0 auto;
-  padding: 48px 24px;
+  padding: var(--space-12) var(--space-6);
 }
 
 .page-title {
@@ -45,9 +47,7 @@ body {
 .auth-card {
   max-width: 400px;
   margin: 64px auto;
-  padding: 32px;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: var(--mat-sys-corner-large);
+  padding: var(--space-8);
 }
 
 .auth-form {
@@ -87,10 +87,8 @@ body {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-bottom: 12px;
-  padding: 16px 20px;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: var(--mat-sys-corner-large);
+  margin-bottom: var(--space-3);
+  padding: var(--space-4) var(--space-5);
 }
 
 .row-main {

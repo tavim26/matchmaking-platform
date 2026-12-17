@@ -9,7 +9,7 @@
   @if (activeMatch(); as match) {
     <app-match-panel [match]="match" />
   } @else if (outcome(); as result) {
-    <div class="panel">
+    <div class="panel surface-card">
       <div class="panel-body">
         @if (result.kind === 'completed') {
           @if (outcomeWon() !== null) {
@@ -43,7 +43,7 @@
   } @else if (loading()) {
     <p class="page-subtitle">Loading...</p>
   } @else if (status(); as queue) {
-    <div class="panel">
+    <div class="panel surface-card" >
       <mat-progress-bar mode="indeterminate" />
       <div class="panel-body">
         <span class="panel-label">Searching for a {{ gameModeLabel(queue.mode) }} match</span>

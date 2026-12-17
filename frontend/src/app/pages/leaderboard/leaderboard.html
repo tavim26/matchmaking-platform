@@ -29,7 +29,7 @@
     <p class="form-message error">{{ error() }}</p>
   }
 
-  <div class="table-card" [class.loading]="loading()">
+  <div class="table-card surface-card" [class.loading]="loading()">
     <table mat-table [dataSource]="rows()">
       <ng-container matColumnDef="rank">
         <th mat-header-cell *matHeaderCellDef>#</th>

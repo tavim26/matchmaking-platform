@@ -1,8 +1,6 @@
 .report {
-  margin-bottom: 12px;
-  padding: 16px 20px;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: var(--mat-sys-corner-large);
+  margin-bottom: var(--space-3);
+  padding: var(--space-4);
 }
 
 .report-header {

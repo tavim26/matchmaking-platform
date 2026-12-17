@@ -1,0 +1,11 @@
+// One card style for the whole app. Components add only their own layout.
+.surface-card {
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--radius-lg);
+  background-color: var(--mat-sys-surface);
+  overflow: hidden;
+}
+
+.surface-card--padded {
+  padding: var(--space-6);
+}

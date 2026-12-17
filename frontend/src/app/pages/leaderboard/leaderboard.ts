@@ -12,6 +12,7 @@ import { Season } from '../../models/season.models';
 import { PlayerService } from '../../services/player.service';
 import { SeasonService } from '../../services/season.service';
 import { SessionService } from '../../services/session.service';
+import { RouterLink } from '@angular/router';
 
 interface LeaderboardRow {
   rank: number;
@@ -30,6 +31,7 @@ interface LeaderboardRow {
     MatPaginatorModule,
     MatSelectModule,
     MatTableModule,
+    RouterLink
   ],
   templateUrl: './leaderboard.html',
   styleUrl: './leaderboard.scss',

@@ -6,19 +6,19 @@
     <p class="page-subtitle">Member since {{ player.createdAt | date: 'MMMM y' }}</p>
 
     <div class="stats">
-      <div class="stat">
+      <div class="stat surface-card">
         <span class="stat-label">Rating</span>
         <span class="stat-value">{{ player.rating }}</span>
       </div>
-      <div class="stat">
+      <div class="stat surface-card">
         <span class="stat-label">Rank</span>
         <span class="stat-value">#{{ player.rank }}</span>
       </div>
-      <div class="stat">
+      <div class="stat surface-card">
         <span class="stat-label">Win rate</span>
         <span class="stat-value">{{ player.winRate }}%</span>
       </div>
-      <div class="stat">
+      <div class="stat surface-card">
         <span class="stat-label">Matches</span>
         <span class="stat-value">{{ player.wins }} / {{ player.matchesPlayed }}</span>
         <span class="stat-hint">wins / played</span>
@@ -35,7 +35,7 @@
 
     <h2 class="section-title section-spaced">Match history</h2>
 
-    <div class="table-card" [class.loading]="loadingMatches()">
+    <div class="table-card surface-card" [class.loading]="loadingMatches()">
       <table mat-table [dataSource]="matches()">
         <ng-container matColumnDef="playedAt">
           <th mat-header-cell *matHeaderCellDef>Date</th>
