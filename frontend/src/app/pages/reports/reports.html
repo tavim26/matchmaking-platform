@@ -4,30 +4,61 @@
   @if (error()) {
     <p class="form-message error">{{ error() }}</p>
   } @else if (reports(); as data) {
-    <p class="page-subtitle">
-      {{ data.usedToday }} of {{ data.dailyLimit }} daily reports used. You can report a player
-      from the match screen.
-    </p>
+    <div class="limit surface-card" animate.enter="fade-in">
+      <div class="limit-text">
+        <mat-icon>flag</mat-icon>
+        <span>
+          <strong>{{ data.usedToday }}</strong> of {{ data.dailyLimit }} daily reports used
+        </span>
+        <span class="limit-left" [class.none]="data.usedToday >= data.dailyLimit">
+          {{ remaining(data) }} left today
+        </span>
+      </div>
+      <div
+        class="limit-bar"
+        role="progressbar"
+        [attr.aria-valuenow]="data.usedToday"
+        aria-valuemin="0"
+        [attr.aria-valuemax]="data.dailyLimit"
+        aria-label="Daily reports used"
+      >
+        <span
+          class="limit-fill"
+          [class.full]="data.usedToday >= data.dailyLimit"
+          [style.width.%]="usedPercent(data)"
+        ></span>
+      </div>
+      <p class="limit-hint">You can report a player from the match screen.</p>
+    </div>
 
     @for (report of data.items; track report.id) {
       <article class="report surface-card" animate.enter="slide-up" [style.--i]="$index">
         <div class="report-header">
           <a class="report-player" [routerLink]="['/players', report.reportedUsername]">
+            <span class="report-avatar" aria-hidden="true">{{ initials(report.reportedUsername) }}</span>
             {{ report.reportedUsername }}
           </a>
-          <span class="report-category">{{ categoryLabel(report.category) }}</span>
+          <span class="category" [class]="'category cat-' + report.category.toLowerCase()">
+            <mat-icon>{{ categoryIcon(report.category) }}</mat-icon>
+            {{ categoryLabel(report.category) }}
+          </span>
           <span class="report-date">{{ report.createdAt | date: 'MMM d, y, HH:mm' }}</span>
         </div>
-        <p class="report-description">{{ report.description }}</p>
+        @if (report.description) {
+          <p class="report-description">{{ report.description }}</p>
+        }
       </article>
     } @empty {
-      <app-empty-state
-        icon="flag"
-        title="No reports yet"
-        text="You can report a player from the match screen."
-      />
+      <div class="surface-card">
+        <app-empty-state
+          icon="flag"
+          title="No reports yet"
+          text="You can report a player from the match screen."
+        />
+      </div>
     }
   } @else {
+    <app-skeleton variant="block" [height]="96" style="margin-bottom: 16px" />
     <app-skeleton variant="rows" [count]="3" />
   }
 </section>

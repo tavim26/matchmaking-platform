@@ -1,8 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import { RatingChart } from '../../components/rating-chart/rating-chart';
@@ -11,20 +13,38 @@ import { PlayerService } from '../../services/player.service';
 import { gameModeLabel } from '../../utils/game-mode';
 import { Skeleton } from '../../components/skeleton/skeleton';
 import { EmptyState } from '../../components/empty-state/empty-state';
+import { CountUp } from '../../components/count-up/count-up';
+import { SessionService } from '../../services/session.service';
 
 @Component({
   selector: 'app-profile',
-  imports: [DatePipe, MatPaginatorModule, MatTableModule, RatingChart, Skeleton, EmptyState],
+  imports: [
+    DatePipe,
+    RouterLink,
+    MatButtonModule,
+    MatIconModule,
+    MatPaginatorModule,
+    MatTableModule,
+    RatingChart,
+    Skeleton,
+    EmptyState,
+    CountUp,
+  ],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
 })
 export class Profile {
   private readonly route = inject(ActivatedRoute);
   private readonly playerService = inject(PlayerService);
+  private readonly session = inject(SessionService);
 
   protected readonly username = signal('');
   protected readonly profile = signal<PlayerProfile | null>(null);
   protected readonly profileError = signal('');
+
+  protected readonly isMe = computed(
+    () => this.session.user()?.username.toLowerCase() === this.username().toLowerCase(),
+  );
 
   protected readonly ratingPoints = signal<RatingPoint[]>([]);
 
@@ -34,7 +54,7 @@ export class Profile {
   protected readonly pageSize = signal(10);
   protected readonly loadingMatches = signal(false);
 
-  protected readonly columns = ['playedAt', 'mode', 'result', 'score', 'ratingChange'];
+  protected readonly columns = ['result', 'playedAt', 'mode', 'score', 'ratingChange'];
   protected readonly gameModeLabel = gameModeLabel;
 
   constructor() {
@@ -49,6 +69,10 @@ export class Profile {
     this.pageIndex.set(event.pageIndex);
     this.pageSize.set(event.pageSize);
     this.loadMatches();
+  }
+
+  protected initials(name: string): string {
+    return name.slice(0, 2).toUpperCase();
   }
 
   protected formatChange(change: number | null): string {
