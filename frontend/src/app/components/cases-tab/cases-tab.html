@@ -13,7 +13,7 @@
   <p class="form-message error">{{ error() }}</p>
 } @else if (cases(); as list) {
   @for (item of list; track item.id) {
-    <div class="row-card">
+    <div class="row-card surface-card" animate.enter="slide-up" [style.--i]="$index">
       <div class="row-main">
         <div class="row-title">{{ item.username }}</div>
         <div class="row-sub">
@@ -26,8 +26,12 @@
       </button>
     </div>
   } @empty {
-    <p class="empty-note">No {{ status().toLowerCase() }} cases.</p>
+    <app-empty-state
+      [icon]="status() === 'Open' ? 'task_alt' : 'inventory_2'"
+      [title]="status() === 'Open' ? 'No open cases' : 'No resolved cases'"
+      [text]="status() === 'Open' ? 'All reported players have been reviewed.' : ''"
+    />
   }
 } @else {
-  <p class="empty-note">Loading...</p>
+  <app-skeleton variant="rows" [count]="3" />
 }

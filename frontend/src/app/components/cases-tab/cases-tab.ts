@@ -6,10 +6,12 @@ import { MatDialog } from '@angular/material/dialog';
 import { CaseStatus, CaseSummary } from '../../models/moderation.models';
 import { ModerationService } from '../../services/moderation.service';
 import { CaseDialog } from '../case-dialog/case-dialog';
+import { EmptyState } from '../empty-state/empty-state';
+import { Skeleton } from '../skeleton/skeleton';
 
 @Component({
   selector: 'app-cases-tab',
-  imports: [DatePipe, MatButtonModule, MatButtonToggleModule],
+  imports: [DatePipe, MatButtonModule, MatButtonToggleModule, EmptyState, Skeleton],
   templateUrl: './cases-tab.html',
   styleUrl: './cases-tab.scss',
 })

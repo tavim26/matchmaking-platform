@@ -70,7 +70,7 @@ export class Admin {
       .create({ name: name.trim(), startsAt: startsAt.toISOString(), endsAt: endsAt.toISOString() })
       .subscribe({
         next: (season) => {
-          this.snackBar.open(`Season "${season.name}" created.`, undefined, { duration: 5000 });
+          this.snackBar.open(`Season "${season.name}" created.`, undefined, { duration: 5000, panelClass: 'snack-success' });
           this.seasonForm.reset();
           this.seasonBusy.set(false);
         },
@@ -92,7 +92,7 @@ export class Admin {
 
     this.adminService.promoteToModerator(this.moderatorForm.controls.username.value.trim()).subscribe({
       next: (response) => {
-        this.snackBar.open(response.message, undefined, { duration: 5000 });
+        this.snackBar.open(response.message, undefined, { duration: 5000, panelClass: 'snack-success' });
         this.moderatorForm.reset();
         this.moderatorBusy.set(false);
       },

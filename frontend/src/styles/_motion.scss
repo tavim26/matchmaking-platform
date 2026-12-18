@@ -1,0 +1,116 @@
+
+// ---------- Keyframes ----------
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+// ---------- Enter classes ----------
+
+.fade-in,
+.slide-up,
+.scale-in {
+  animation-duration: var(--motion-slow);
+  animation-timing-function: var(--ease-standard);
+  animation-fill-mode: both;
+  animation-delay: calc(min(var(--i, 0), 8) * 40ms);
+}
+
+.fade-in {
+  animation-name: fade-in;
+}
+
+.slide-up {
+  animation-name: slide-up;
+}
+
+.scale-in {
+  animation-name: scale-in;
+}
+
+.fade-out {
+  animation: fade-out var(--motion-fast) var(--ease-standard) both;
+}
+
+// ---------- Route transitions ----------
+
+::view-transition-old(root) {
+  animation: fade-out 120ms var(--ease-standard) both;
+}
+
+::view-transition-new(root) {
+  animation: slide-up var(--motion-base) var(--ease-standard) both;
+}
+
+// ---------- Micro-interactions ----------
+
+.surface-card--interactive {
+  cursor: pointer;
+  transition:
+    transform var(--motion-fast) var(--ease-standard),
+    box-shadow var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard);
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-2);
+    border-color: color-mix(in srgb, var(--mat-sys-primary) 35%, transparent);
+  }
+}
+
+.mat-mdc-button-base {
+  transition: transform var(--motion-fast) var(--ease-standard);
+
+  &:active:not([disabled]) {
+    transform: scale(0.97);
+  }
+}
+
+// Visible focus ring for plain links
+a:focus-visible {
+  outline: 2px solid var(--mat-sys-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+// ---------- Reduced motion ----------
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

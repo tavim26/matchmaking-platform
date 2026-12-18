@@ -1,7 +1,14 @@
 @use '@angular/material' as mat;
+@use 'styles/tokens';
+@use 'styles/surfaces';
+@use 'styles/motion';
+@use 'styles/feedback';
+@use 'styles/auth';
 
 html {
   height: 100%;
+  color-scheme: light dark;
+
   @include mat.theme(
     (
       color: (
@@ -11,29 +18,77 @@ html {
       typography: (
         plain-family: 'Inter, sans-serif',
         brand-family: 'Inter, sans-serif',
+        bold-weight: 700,
+        medium-weight: 600,
       ),
       density: 0,
+    )
+  );
+
+  // Component tweaks on top of the Material theme.
+  @include mat.button-overrides(
+    (
+      filled-label-text-weight: 600,
+      outlined-label-text-weight: 600,
+      text-label-text-weight: 500,
+    )
+  );
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: var(--radius-md),
+    )
+  );
+  @include mat.table-overrides(
+    (
+      background-color: transparent,
+    )
+  );
+  @include mat.paginator-overrides(
+    (
+      container-background-color: transparent,
     )
   );
 }
 
 body {
-  color-scheme: light dark;
   background-color: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  accent-color: var(--mat-sys-primary);
   margin: 0;
   min-height: 100%;
+  transition:
+    background-color var(--motion-base) var(--ease-standard),
+    color var(--motion-base) var(--ease-standard);
+}
+
+::selection {
+  background-color: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.01em;
 }
 
 .page {
-  max-width: 960px;
+  max-width: var(--page-width);
   margin: 0 auto;
-  padding: 48px 24px;
+  padding: var(--space-12) var(--space-6);
+}
+
+.page--wide {
+  max-width: var(--page-width-wide);
 }
 
 .page-title {
   font: var(--mat-sys-headline-medium);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   margin: 0 0 8px;
 }
 
@@ -42,55 +97,13 @@ body {
   margin: 0 0 32px;
 }
 
-.auth-card {
-  max-width: 400px;
-  margin: 64px auto;
-  padding: 32px;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: var(--mat-sys-corner-large);
-}
-
-.auth-form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.form-message {
-  margin: 0 0 16px;
-  padding: 12px 16px;
-  border-radius: var(--mat-sys-corner-medium);
-  font: var(--mat-sys-body-medium);
-
-  &.error {
-    background-color: var(--mat-sys-error-container);
-    color: var(--mat-sys-on-error-container);
-  }
-
-  &.success {
-    background-color: var(--mat-sys-secondary-container);
-    color: var(--mat-sys-on-secondary-container);
-  }
-}
-
-.auth-footer {
-  margin: 24px 0 0;
-  text-align: center;
-  color: var(--mat-sys-on-surface-variant);
-
-  a {
-    color: var(--mat-sys-primary);
-  }
-}
 
 .row-card {
   display: flex;
   align-items: center;
   gap: 16px;
-  margin-bottom: 12px;
-  padding: 16px 20px;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: var(--mat-sys-corner-large);
+  margin-bottom: var(--space-3);
+  padding: var(--space-4) var(--space-5);
 }
 
 .row-main {
@@ -107,19 +120,10 @@ body {
   font: var(--mat-sys-label-medium);
 }
 
-.empty-note {
-  padding: 24px 0;
-  color: var(--mat-sys-on-surface-variant);
-}
 
 @media (max-width: 720px) {
   .page {
     padding: 32px 16px;
-  }
-
-  .auth-card {
-    margin: 24px 16px;
-    padding: 24px;
   }
 
   .row-card {

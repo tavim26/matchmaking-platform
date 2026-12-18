@@ -7,65 +7,113 @@
   }
 
   @if (activeMatch(); as match) {
-    <app-match-panel [match]="match" />
+    <app-match-panel [match]="match" animate.enter="slide-up" />
   } @else if (outcome(); as result) {
-    <div class="panel">
+    <!-- Result -->
+    <div
+      class="panel surface-card outcome-panel"
+      [class.is-win]="outcomeWon() === true"
+      [class.is-loss]="outcomeWon() === false"
+      animate.enter="scale-in"
+    >
       <div class="panel-body">
         @if (result.kind === 'completed') {
-          @if (outcomeWon() !== null) {
-            <span class="outcome" [class.win]="outcomeWon()" [class.loss]="!outcomeWon()">
-              {{ outcomeWon() ? 'Victory' : 'Defeat' }}
-            </span>
-          } @else {
-            <span class="outcome">Match finished</span>
-          }
-          <span class="timer">{{ outcomeScore() }}</span>
-          <span class="panel-hint">Rating {{ formatChange(result.ratingChange) }}</span>
+          <span class="outcome-badge" aria-hidden="true">
+            <mat-icon>
+              {{ outcomeWon() === true ? 'emoji_events' : outcomeWon() === false ? 'flag' : 'sports_score' }}
+            </mat-icon>
+          </span>
+          <span class="outcome">
+            {{ outcomeWon() === true ? 'Victory' : outcomeWon() === false ? 'Defeat' : 'Match finished' }}
+          </span>
+          <span class="score">{{ outcomeScore() }}</span>
+          <span
+            class="rating-change"
+            [class.up]="result.ratingChange > 0"
+            [class.down]="result.ratingChange < 0"
+          >
+            <mat-icon>{{ result.ratingChange >= 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
+            <app-count-up [value]="result.ratingChange" [signed]="true" />
+            rating
+          </span>
         } @else {
-          <span class="panel-label">Scores differ</span>
+          <span class="outcome-badge" aria-hidden="true"><mat-icon>gavel</mat-icon></span>
+          <span class="outcome">Scores differ</span>
           <span class="panel-hint">A moderator will review the match and decide the result.</span>
         }
 
         <div class="actions">
-          @if (result.players.length > 0) 
-          {
-            <button mat-button (click)="reportPlayer()">Report a player</button>
-          }
-          @if (username()) 
-          {
-            <a mat-button [routerLink]="['/players', username()]">View profile</a>
-          }
-          <button mat-flat-button (click)="dismissOutcome()">Play again</button>
+          <button mat-flat-button class="cta" (click)="dismissOutcome()">
+            <mat-icon>replay</mat-icon>
+            Play again
+          </button>
+          <div class="secondary-actions">
+            @if (username()) {
+              <a mat-button [routerLink]="['/players', username()]">View profile</a>
+            }
+            @if (result.players.length > 0) {
+              <button mat-button (click)="reportPlayer()">Report a player</button>
+            }
+          </div>
         </div>
-
       </div>
     </div>
   } @else if (loading()) {
-    <p class="page-subtitle">Loading...</p>
+    <app-skeleton class="panel" variant="block" [height]="320" />
   } @else if (status(); as queue) {
-    <div class="panel">
-      <mat-progress-bar mode="indeterminate" />
+    <!-- Searching -->
+    <div class="panel surface-card" animate.enter="scale-in">
       <div class="panel-body">
+        <div class="radar" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+          <mat-icon>{{ modeInfo[queue.mode].icon }}</mat-icon>
+        </div>
+
         <span class="panel-label">Searching for a {{ gameModeLabel(queue.mode) }} match</span>
-        <span class="timer">{{ waitedLabel() }}</span>
-        <span class="panel-hint">{{ queue.playersInQueue }} in queue</span>
+        <span class="timer" aria-live="off">{{ waitedLabel() }}</span>
+        <span class="queue-chip">
+          <mat-icon>group</mat-icon>
+          {{ queue.playersInQueue }} in queue
+        </span>
+
         <button mat-stroked-button [disabled]="busy()" (click)="leave()">Leave queue</button>
       </div>
     </div>
   } @else {
-    <div class="panel">
+    <!-- Mode selection -->
+    <div class="panel surface-card" animate.enter="scale-in">
       <div class="panel-body">
         <span class="panel-label">Choose a game mode</span>
-        <mat-button-toggle-group
-          aria-label="Game mode"
-          [value]="selectedMode()"
-          (change)="selectedMode.set($event.value)"
-        >
+
+        <div class="mode-grid" role="radiogroup" aria-label="Game mode">
           @for (mode of modes; track mode) {
-            <mat-button-toggle [value]="mode">{{ gameModeLabel(mode) }}</mat-button-toggle>
+            <button
+              type="button"
+              class="mode-card"
+              role="radio"
+              [attr.aria-checked]="selectedMode() === mode"
+              [class.selected]="selectedMode() === mode"
+              (click)="selectedMode.set(mode)"
+            >
+              <mat-icon class="mode-check">check_circle</mat-icon>
+              <span class="mode-icon"><mat-icon>{{ modeInfo[mode].icon }}</mat-icon></span>
+              <span class="mode-name">{{ gameModeLabel(mode) }}</span>
+              <span class="mode-title">{{ modeInfo[mode].title }}</span>
+              <span class="mode-text">{{ modeInfo[mode].text }}</span>
+            </button>
           }
-        </mat-button-toggle-group>
-        <button mat-flat-button [disabled]="busy()" (click)="join()">Find match</button>
+        </div>
+
+        <button mat-flat-button class="cta" [disabled]="busy()" (click)="join()">
+          @if (busy()) {
+            <span class="btn-spinner" aria-hidden="true"></span>
+          } @else {
+            <mat-icon>search</mat-icon>
+          }
+          Find match
+        </button>
       </div>
     </div>
   }

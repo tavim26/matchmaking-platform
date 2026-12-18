@@ -22,7 +22,7 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
           error.status === 0
             ? 'Cannot reach the server. Check your connection.'
             : 'The server had a problem. Please try again later.';
-        snackBar.open(message, 'Close', { duration: 6000 });
+        snackBar.open(message, 'Close', { duration: 6000, panelClass: 'snack-error' });
       }
 
       return throwError(() => error);

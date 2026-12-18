@@ -2,7 +2,7 @@
   <h1 class="page-title">Administration</h1>
   <p class="page-subtitle">Create seasons and manage moderators.</p>
 
-  <div class="admin-card">
+  <div class="admin-card surface-card surface-card--padded">
     <h2 class="card-title">New season</h2>
     <p class="card-text">
       The season starts at 00:00 UTC on the first day and ends at the end of the last day. Seasons cannot overlap.
@@ -45,13 +45,16 @@
 
       <div>
         <button mat-flat-button type="submit" [disabled]="seasonBusy()">
-          {{ seasonBusy() ? 'Creating...' : 'Create season' }}
+          @if (seasonBusy()) {
+          <span class="btn-spinner" aria-hidden="true"></span>
+          }
+          Create season
         </button>
       </div>
     </form>
   </div>
 
-  <div class="admin-card">
+  <div class="admin-card surface-card surface-card--padded">
     <h2 class="card-title">Promote to moderator</h2>
     <p class="card-text">The player must log in again to receive the new role.</p>
 
@@ -70,7 +73,10 @@
 
       <div>
         <button mat-flat-button type="submit" [disabled]="moderatorBusy()">
-          {{ moderatorBusy() ? 'Promoting...' : 'Promote' }}
+          @if (moderatorBusy()) {
+          <span class="btn-spinner" aria-hidden="true"></span>
+          }
+          Promote
         </button>
       </div>
     </form>

@@ -1,7 +1,12 @@
 .chart-wrapper {
   position: relative;
-  height: 280px;
-  padding: 16px;
-  border: 1px solid var(--mat-sys-outline-variant);
-  border-radius: var(--mat-sys-corner-large);
+  height: 300px;
+  padding: var(--space-5) var(--space-4) var(--space-3);
+}
+
+@media (max-width: 600px) {
+  .chart-wrapper {
+    height: 240px;
+    padding: var(--space-3) var(--space-2) var(--space-2);
+  }
 }

@@ -1,33 +1,129 @@
-<header class="navbar">
-  <nav class="navbar-inner">
-    <a class="brand" routerLink="/">Matchmaking</a>
+<header class="navbar" [class.scrolled]="scrolled()">
+  <nav class="navbar-inner" aria-label="Main">
+    <button
+      mat-icon-button
+      class="menu-button"
+      type="button"
+      aria-label="Open menu"
+      [attr.aria-expanded]="drawerOpen()"
+      aria-controls="mobile-drawer"
+      (click)="toggleDrawer()"
+    >
+      <mat-icon>{{ drawerOpen() ? 'close' : 'menu' }}</mat-icon>
+    </button>
+
+    <a class="brand" routerLink="/">
+      <mat-icon class="brand-icon">bolt</mat-icon>
+      <span>Matchmaking</span>
+    </a>
 
     <div class="nav-links">
-      <a mat-button routerLink="/leaderboard" routerLinkActive="active">Leaderboard</a>
-      @if (!session.isAdmin()) {
-        <a mat-button routerLink="/play" routerLinkActive="active">Play</a>
-        @if (session.isLoggedIn()) {
-          <a mat-button routerLink="/reports" routerLinkActive="active">My reports</a>
-        }
-      }
-      @if (session.isModerator()) {
-        <a mat-button routerLink="/moderation" routerLinkActive="active">Moderation</a>
-      }
-      @if (session.isAdmin()) {
-        <a mat-button routerLink="/admin" routerLinkActive="active">Admin</a>
+      @for (link of links(); track link.path) {
+        <a class="nav-link" [routerLink]="link.path" routerLinkActive="active">
+          <mat-icon>{{ link.icon }}</mat-icon>
+          <span>{{ link.label }}</span>
+        </a>
       }
     </div>
 
     <div class="nav-actions">
       @if (session.user(); as user) {
-        <a mat-button [routerLink]="['/players', user.username]" routerLinkActive="active">{{ user.username }}</a>
-        <button mat-button (click)="logout()">Log out</button>
+        <button
+          class="avatar-button"
+          type="button"
+          aria-label="Account menu"
+          [matMenuTriggerFor]="userMenu"
+        >
+          <span class="avatar">{{ initials() }}</span>
+          <span class="avatar-name">{{ user.username }}</span>
+          <mat-icon class="avatar-caret">expand_more</mat-icon>
+        </button>
+
+        <mat-menu #userMenu="matMenu" xPosition="before">
+          <a mat-menu-item [routerLink]="['/players', user.username]">
+            <mat-icon>person</mat-icon>
+            <span>Profile</span>
+          </a>
+          @if (!session.isAdmin()) {
+            <a mat-menu-item routerLink="/reports">
+              <mat-icon>flag</mat-icon>
+              <span>My reports</span>
+            </a>
+          }
+          <button mat-menu-item [matMenuTriggerFor]="themeMenu">
+            <mat-icon>{{ themeIcon() }}</mat-icon>
+            <span>Theme</span>
+          </button>
+          <mat-divider />
+          <button mat-menu-item (click)="logout()">
+            <mat-icon>logout</mat-icon>
+            <span>Log out</span>
+          </button>
+        </mat-menu>
       } @else {
-        <a mat-button routerLink="/login">Log in</a>
+        <button mat-icon-button type="button" aria-label="Theme" [matMenuTriggerFor]="themeMenu">
+          <mat-icon>{{ themeIcon() }}</mat-icon>
+        </button>
+        <a mat-button class="login-link" routerLink="/login">Log in</a>
         <a mat-flat-button routerLink="/register">Sign up</a>
       }
+
+      <mat-menu #themeMenu="matMenu">
+        @for (option of themeOptions; track option.mode) {
+          <button
+            mat-menu-item
+            [class.selected]="theme.mode() === option.mode"
+            (click)="theme.setMode(option.mode)"
+          >
+            <mat-icon>{{ option.icon }}</mat-icon>
+            <span>{{ option.label }}</span>
+          </button>
+        }
+      </mat-menu>
     </div>
   </nav>
 </header>
 
-<router-outlet />
+<div class="drawer-backdrop" [class.open]="drawerOpen()" (click)="closeDrawer()"></div>
+
+<aside
+  id="mobile-drawer"
+  class="drawer"
+  [class.open]="drawerOpen()"
+  [attr.aria-hidden]="!drawerOpen()"
+  [attr.inert]="drawerOpen() ? null : ''"
+>
+  @for (link of links(); track link.path) {
+    <a class="drawer-link" [routerLink]="link.path" routerLinkActive="active">
+      <mat-icon>{{ link.icon }}</mat-icon>
+      <span>{{ link.label }}</span>
+    </a>
+  }
+  @if (session.user(); as user) {
+    <div class="drawer-divider"></div>
+    <a class="drawer-link" [routerLink]="['/players', user.username]" routerLinkActive="active">
+      <mat-icon>person</mat-icon>
+      <span>Profile</span>
+    </a>
+    @if (!session.isAdmin()) {
+      <a class="drawer-link" routerLink="/reports" routerLinkActive="active">
+        <mat-icon>flag</mat-icon>
+        <span>My reports</span>
+      </a>
+    }
+    <button class="drawer-link" type="button" (click)="logout()">
+      <mat-icon>logout</mat-icon>
+      <span>Log out</span>
+    </button>
+  } @else {
+    <div class="drawer-divider"></div>
+    <a class="drawer-link" routerLink="/login" routerLinkActive="active">
+      <mat-icon>login</mat-icon>
+      <span>Log in</span>
+    </a>
+  }
+</aside>
+
+<main>
+  <router-outlet />
+</main>

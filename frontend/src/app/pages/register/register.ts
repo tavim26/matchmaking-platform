@@ -7,6 +7,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { AuthService } from '../../services/auth.service';
 import { getErrorMessages } from '../../utils/api-error';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-register',
@@ -16,6 +17,7 @@ import { getErrorMessages } from '../../utils/api-error';
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    MatIconModule,
   ],
   templateUrl: './register.html',
   styleUrl: './register.scss',
@@ -40,6 +42,7 @@ export class Register {
   });
 
   protected readonly loading = signal(false);
+  protected readonly showPassword = signal(false);
   protected readonly errors = signal<string[]>([]);
 
   protected submit(): void {

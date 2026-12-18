@@ -8,14 +8,16 @@ import {
   Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
 import { CurrentMatch } from '../../models/match.models';
 import { MatchService } from '../../services/match.service';
 import { SessionService } from '../../services/session.service';
 import { getErrorMessages } from '../../utils/api-error';
 import { gameModeLabel } from '../../utils/game-mode';
-import { MatDialog } from '@angular/material/dialog';
 import { ReportPlayerDialog } from '../report-player-dialog/report-player-dialog';
 
 function notDraw(group: AbstractControl): ValidationErrors | null {
@@ -28,7 +30,14 @@ function notDraw(group: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-match-panel',
-  imports: [ReactiveFormsModule, MatButtonModule, MatFormFieldModule, MatInputModule],
+  imports: [
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule,
+    MatMenuModule,
+  ],
   templateUrl: './match-panel.html',
   styleUrl: './match-panel.scss',
 })
@@ -77,6 +86,10 @@ export class MatchPanel {
   protected readonly busy = signal(false);
   protected readonly reportedMessage = signal('');
   protected readonly errors = signal<string[]>([]);
+
+  protected initials(username: string): string {
+    return username.slice(0, 2).toUpperCase();
+  }
 
   protected reportPlayer(username: string): void {
     this.dialog.open(ReportPlayerDialog, {

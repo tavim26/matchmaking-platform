@@ -10,6 +10,8 @@ const SANCTION_LABELS: Record<SanctionType, string> = {
   Ban: 'a ban',
 };
 
+type SnackKind = 'success' | 'error' | 'info';
+
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
   private readonly snackBar = inject(MatSnackBar);
@@ -17,14 +19,13 @@ export class NotificationService {
   private readonly realtime = inject(RealtimeService);
 
   constructor() {
-
     this.realtime.matchStarted$.subscribe(() =>
-      this.show('Your match has started.', 'Open', '/play'),
+      this.show('Your match has started.', 'success', 'Open', '/play'),
     );
 
     this.realtime.matchCancelled$.subscribe((event) => {
       if (event.penalized) {
-        this.show('Match cancelled. You did not accept in time and received a penalty.');
+        this.show('Match cancelled. You did not accept in time and received a penalty.', 'error');
       } else if (event.requeued) {
         this.show('Match cancelled. You are back in the queue.');
       } else {
@@ -34,7 +35,8 @@ export class NotificationService {
 
     this.realtime.matchCompleted$.subscribe((event) => {
       const change = event.ratingChange > 0 ? `+${event.ratingChange}` : `${event.ratingChange}`;
-      this.show(`Match finished. Rating change: ${change}.`);
+      const kind: SnackKind = event.ratingChange >= 0 ? 'success' : 'info';
+      this.show(`Match finished. Rating change: ${change}.`, kind);
     });
 
     this.realtime.matchDisputed$.subscribe(() =>
@@ -43,13 +45,20 @@ export class NotificationService {
 
     this.realtime.sanction$.subscribe((event) => {
       const message = `You received ${SANCTION_LABELS[event.type]}: ${event.reason}`;
-      this.show(message, undefined, undefined, 10000);
+      this.show(message, 'error', undefined, undefined, 10000);
     });
   }
 
-  private show(message: string, actionLabel?: string, link?: string, duration = 6000): void {
+  private show(
+    message: string,
+    kind: SnackKind = 'info',
+    actionLabel?: string,
+    link?: string,
+    duration = 6000,
+  ): void {
     const reference = this.snackBar.open(message, actionLabel, {
       duration,
+      panelClass: `snack-${kind}`,
       horizontalPosition: 'right',
       verticalPosition: 'bottom',
     });

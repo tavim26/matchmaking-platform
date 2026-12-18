@@ -1,12 +1,17 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { Observable } from 'rxjs';
+import { RouterLink } from '@angular/router';
+import { Observable, debounceTime, distinctUntilChanged, map } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
+import { EmptyState } from '../../components/empty-state/empty-state';
+import { Skeleton } from '../../components/skeleton/skeleton';
 import { PagedResult } from '../../models/common.models';
 import { Season } from '../../models/season.models';
 import { PlayerService } from '../../services/player.service';
@@ -24,12 +29,16 @@ interface LeaderboardRow {
   selector: 'app-leaderboard',
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     MatButtonModule,
     MatFormFieldModule,
+    MatIconModule,
     MatInputModule,
     MatPaginatorModule,
     MatSelectModule,
     MatTableModule,
+    Skeleton,
+    EmptyState,
   ],
   templateUrl: './leaderboard.html',
   styleUrl: './leaderboard.scss',
@@ -60,11 +69,38 @@ export class Leaderboard {
       : ['rank', 'username', 'rating'],
   );
 
+  /** Top 3 shown as a podium, only on the first page and without a search. */
+  protected readonly podium = computed(() =>
+    this.pageIndex() === 0 && !this.search() ? this.rows().slice(0, 3) : [],
+  );
+
+  /** The podium players are not repeated in the table. */
+  protected readonly tableRows = computed(() => this.rows().slice(this.podium().length));
+
   constructor() {
     this.seasonService.list().subscribe({
       next: (seasons) => this.seasons.set(seasons),
     });
+
+    // Live search: waits until the user stops typing for 300 ms
+    this.searchControl.valueChanges
+      .pipe(
+        map((value) => value.trim()),
+        debounceTime(300),
+        distinctUntilChanged(),
+        takeUntilDestroyed(),
+      )
+      .subscribe((value) => {
+        this.search.set(value);
+        this.pageIndex.set(0);
+        this.load();
+      });
+
     this.load();
+  }
+
+  protected initials(username: string): string {
+    return username.slice(0, 2).toUpperCase();
   }
 
   protected onSeasonChange(seasonId: string): void {
@@ -73,15 +109,8 @@ export class Leaderboard {
     this.load();
   }
 
-  protected onSearch(): void {
-    this.search.set(this.searchControl.value.trim());
-    this.pageIndex.set(0);
-    this.load();
-  }
-
   protected onClearSearch(): void {
     this.searchControl.setValue('');
-    this.onSearch();
   }
 
   protected onPage(event: PageEvent): void {

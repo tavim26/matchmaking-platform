@@ -7,6 +7,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { SessionService } from '../../services/session.service';
 import { getErrorMessages } from '../../utils/api-error';
+import { MatIconModule } from '@angular/material/icon';
 
 @Component({
   selector: 'app-login',
@@ -16,6 +17,7 @@ import { getErrorMessages } from '../../utils/api-error';
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    MatIconModule,
   ],
   templateUrl: './login.html',
   styleUrl: './login.scss',
@@ -35,6 +37,7 @@ export class Login {
 
   protected readonly justRegistered = this.route.snapshot.queryParamMap.has('registered');
   protected readonly loading = signal(false);
+  protected readonly showPassword = signal(false);
   protected readonly errors = signal<string[]>([]);
 
   protected submit(): void {
