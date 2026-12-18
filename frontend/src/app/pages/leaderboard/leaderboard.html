@@ -3,8 +3,9 @@
   <p class="page-subtitle">Top players by rating.</p>
 
   <div class="filters">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="season-field">
       <mat-label>Ranking</mat-label>
+      <mat-icon matPrefix>emoji_events</mat-icon>
       <mat-select [value]="seasonId()" (selectionChange)="onSeasonChange($event.value)">
         <mat-option value="">All time</mat-option>
         @for (season of seasons(); track season.id) {
@@ -13,65 +14,103 @@
       </mat-select>
     </mat-form-field>
 
-    <div class="search">
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Search player</mat-label>
-        <input matInput [formControl]="searchControl" (keydown.enter)="onSearch()" />
-      </mat-form-field>
-      <button mat-flat-button type="button" (click)="onSearch()">Search</button>
-      @if (search()) {
-        <button mat-button type="button" (click)="onClearSearch()">Clear</button>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
+      <mat-label>Search player</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput [formControl]="searchControl" autocomplete="off" />
+      @if (searchControl.value) {
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          aria-label="Clear search"
+          (click)="onClearSearch()"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
       }
-    </div>
+    </mat-form-field>
   </div>
 
   @if (error()) {
     <p class="form-message error">{{ error() }}</p>
   }
 
-  <div class="table-card surface-card" [class.loading]="loading()">
-    <table mat-table [dataSource]="rows()">
-      <ng-container matColumnDef="rank">
-        <th mat-header-cell *matHeaderCellDef>#</th>
-        <td mat-cell *matCellDef="let row">{{ row.rank }}</td>
-      </ng-container>
+  <!-- Podium: top 3 on the first page -->
+  @if (podium().length > 0) {
+    <div class="podium">
+      @for (player of podium(); track player.username) {
+        <a
+          class="podium-card surface-card"
+          [class]="'place-' + player.rank"
+          [class.me]="player.username === currentUsername()"
+          [routerLink]="['/players', player.username]"
+          animate.enter="slide-up"
+          [style.--i]="$index"
+        >
+          <span class="medal" aria-hidden="true">{{ player.rank }}</span>
+          <span class="podium-avatar">{{ initials(player.username) }}</span>
+          <span class="podium-name">{{ player.username }}</span>
+          <span class="podium-rating">{{ player.rating }}</span>
+          <span class="podium-label">rating</span>
+        </a>
+      }
+    </div>
+  }
 
-      <ng-container matColumnDef="username">
-        <th mat-header-cell *matHeaderCellDef>Player</th>
+  <div class="table-card surface-card" [class.loading]="loading() && rows().length > 0">
+    @if (tableRows().length > 0) {
+      <table mat-table [dataSource]="tableRows()">
+        <ng-container matColumnDef="rank">
+          <th mat-header-cell *matHeaderCellDef>#</th>
           <td mat-cell *matCellDef="let row">
-          <a class="player-link" [routerLink]="['/players', row.username]">{{ row.username }}</a>
-        </td>
-      </ng-container>
+            <span class="rank" [class]="'rank rank-' + (row.rank <= 3 ? row.rank : 'n')">
+              {{ row.rank }}
+            </span>
+          </td>
+        </ng-container>
 
-      <ng-container matColumnDef="rating">
-        <th mat-header-cell *matHeaderCellDef>Rating</th>
-        <td mat-cell *matCellDef="let row">{{ row.rating }}</td>
-      </ng-container>
+        <ng-container matColumnDef="username">
+          <th mat-header-cell *matHeaderCellDef>Player</th>
+          <td mat-cell *matCellDef="let row">
+            <a class="player-link" [routerLink]="['/players', row.username]">
+              <span class="avatar">{{ initials(row.username) }}</span>
+              <span>{{ row.username }}</span>
+              @if (row.username === currentUsername()) {
+                <span class="you-tag">You</span>
+              }
+            </a>
+          </td>
+        </ng-container>
 
-      <ng-container matColumnDef="matchesPlayed">
-        <th mat-header-cell *matHeaderCellDef>Matches</th>
-        <td mat-cell *matCellDef="let row">{{ row.matchesPlayed }}</td>
-      </ng-container>
+        <ng-container matColumnDef="rating">
+          <th mat-header-cell *matHeaderCellDef class="num">Rating</th>
+          <td mat-cell *matCellDef="let row" class="num rating-cell">{{ row.rating }}</td>
+        </ng-container>
 
-      <tr mat-header-row *matHeaderRowDef="columns()"></tr>
-      <tr
-        mat-row
-        *matRowDef="let row; columns: columns()"
-        [class.current-user]="row.username === currentUsername()"
-      ></tr>
-    </table>
+        <ng-container matColumnDef="matchesPlayed">
+          <th mat-header-cell *matHeaderCellDef class="num">Matches</th>
+          <td mat-cell *matCellDef="let row" class="num">{{ row.matchesPlayed }}</td>
+        </ng-container>
 
-    @if (loading() && rows().length === 0) 
-    {
+        <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: columns()"
+          [class.current-user]="row.username === currentUsername()"
+        ></tr>
+      </table>
+    }
+
+    @if (loading() && rows().length === 0) {
       <app-skeleton variant="table" [count]="8" />
-    } 
-    @else if (!loading() && rows().length === 0 && !error()) 
-    {
+    } @else if (!loading() && rows().length === 0 && !error()) {
       <app-empty-state
-      icon="person_search"
-      title="No players found"
-      [text]="search() ? 'Try another name.' : 'Nobody has played in this ranking yet.'"/>
-   }
+        icon="person_search"
+        title="No players found"
+        [text]="search() ? 'Try another name.' : 'Nobody has played in this ranking yet.'"
+      />
+    }
 
     <mat-paginator
       [length]="totalCount()"
