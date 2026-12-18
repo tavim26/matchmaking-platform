@@ -1,40 +1,76 @@
 <div class="panel surface-card">
   <div class="panel-header">
+    <span class="live-dot" aria-hidden="true"></span>
     <span class="panel-title">Match in progress</span>
-    <span class="panel-hint">{{ gameModeLabel(match().mode) }}</span>
+    <span class="mode-chip">{{ gameModeLabel(match().mode) }}</span>
   </div>
 
   <div class="teams">
-    <div class="team">
+    <div class="team team--mine">
       <h3 class="team-title">Your team</h3>
       @for (player of myTeam(); track player.username) {
         <div class="player" [class.me]="player.username === username()">
-          <span class="player-name">{{ player.username }}</span>
+          <span class="avatar">{{ initials(player.username) }}</span>
+          <span class="player-name">
+            {{ player.username }}
+            @if (player.username === username()) {
+              <span class="you-tag">You</span>
+            }
+          </span>
           <span class="rating">{{ player.rating }}</span>
           @if (player.username !== username()) {
-            <button mat-button class="report-button" (click)="reportPlayer(player.username)">
-              Report
+            <button
+              mat-icon-button
+              class="more-button"
+              [matMenuTriggerFor]="playerMenu"
+              [matMenuTriggerData]="{ username: player.username }"
+              [attr.aria-label]="'Actions for ' + player.username"
+            >
+              <mat-icon>more_vert</mat-icon>
             </button>
+          } @else {
+            <span class="more-spacer" aria-hidden="true"></span>
           }
         </div>
       }
     </div>
 
-    <div class="team">
+    <div class="versus" aria-hidden="true"><span>VS</span></div>
+
+    <div class="team team--opponents">
       <h3 class="team-title">Opponents</h3>
       @for (player of opponents(); track player.username) {
         <div class="player">
+          <span class="avatar">{{ initials(player.username) }}</span>
           <span class="player-name">{{ player.username }}</span>
           <span class="rating">{{ player.rating }}</span>
-          <button mat-button class="report-button" (click)="reportPlayer(player.username)">
-            Report
+          <button
+            mat-icon-button
+            class="more-button"
+            [matMenuTriggerFor]="playerMenu"
+            [matMenuTriggerData]="{ username: player.username }"
+            [attr.aria-label]="'Actions for ' + player.username"
+          >
+            <mat-icon>more_vert</mat-icon>
           </button>
         </div>
       }
     </div>
   </div>
 
-  
+  <mat-menu #playerMenu="matMenu" xPosition="before">
+    <ng-template matMenuContent let-username="username">
+      <a mat-menu-item [href]="'/players/' + username" target="_blank" rel="noopener">
+        <mat-icon>open_in_new</mat-icon>
+        <span>View profile</span>
+      </a>
+      <button mat-menu-item (click)="reportPlayer(username)">
+        <mat-icon>flag</mat-icon>
+        <span>Report player</span>
+      </button>
+    </ng-template>
+  </mat-menu>
+
   <div class="report">
     <h3 class="team-title">Final score</h3>
 
@@ -50,35 +86,42 @@
       }
 
       <form class="score-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Your team</mat-label>
-          <input matInput type="number" min="0" max="1000" formControlName="yourScore" />
-          @if (form.controls.yourScore.invalid) {
-            <mat-error>Enter a score between 0 and 1000</mat-error>
-          }
-        </mat-form-field>
+        <div class="score-inputs">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="score-field">
+            <mat-label>Your team</mat-label>
+            <input matInput type="number" min="0" max="1000" formControlName="yourScore" />
+            @if (form.controls.yourScore.invalid) {
+              <mat-error>0 to 1000</mat-error>
+            }
+          </mat-form-field>
 
-        <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>Opponents</mat-label>
-          <input matInput type="number" min="0" max="1000" formControlName="opponentScore" />
-          @if (form.controls.opponentScore.invalid) {
-            <mat-error>Enter a score between 0 and 1000</mat-error>
-          }
-        </mat-form-field>
+          <span class="score-separator" aria-hidden="true">:</span>
 
-        <button mat-flat-button type="submit" [disabled]="busy()">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="score-field">
+            <mat-label>Opponents</mat-label>
+            <input matInput type="number" min="0" max="1000" formControlName="opponentScore" />
+            @if (form.controls.opponentScore.invalid) {
+              <mat-error>0 to 1000</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        @if (form.hasError('draw') && form.controls.opponentScore.touched) {
+          <p class="form-message error">A match cannot end in a draw.</p>
+        }
+
+        <button mat-flat-button type="submit" class="submit-button" [disabled]="busy()">
           @if (busy()) {
-          <span class="btn-spinner" aria-hidden="true"></span>
+            <span class="btn-spinner" aria-hidden="true"></span>
+          } @else {
+            <mat-icon>check</mat-icon>
           }
           Submit score
         </button>
       </form>
-
-      @if (form.hasError('draw') && form.controls.opponentScore.touched) {
-        <p class="form-message error">A match cannot end in a draw.</p>
-      }
     } @else {
-      <p class="panel-hint">
+      <p class="panel-hint waiting">
+        <mat-icon>hourglass_top</mat-icon>
         The score is reported by the highest rated player of each team:
         {{ reporters().join(', ') }}.
       </p>

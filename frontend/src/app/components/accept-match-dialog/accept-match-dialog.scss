@@ -1,18 +1,131 @@
+.dialog {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-8) var(--space-6) var(--space-6);
+  text-align: center;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.found-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--space-2);
+  border-radius: 50%;
+  color: var(--mat-sys-on-primary);
+  background: linear-gradient(135deg, var(--mat-sys-primary), var(--mat-sys-tertiary));
+  animation: found-bounce 1.2s var(--ease-emphasized) infinite alternate;
+}
+
+@keyframes found-bounce {
+  to {
+    transform: translateY(-4px) scale(1.05);
+  }
+}
+
+.title {
+  margin: 0;
+  font: var(--mat-sys-headline-small);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
 .summary {
-  margin: 0 0 8px;
+  margin: 0;
   color: var(--mat-sys-on-surface-variant);
 }
 
+// ---------- Countdown ring ----------
+
 .countdown {
-  margin-bottom: 16px;
-  font: var(--mat-sys-display-medium);
-  font-weight: 600;
-  text-align: center;
+  --ring-color: var(--mat-sys-primary);
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 132px;
+  height: 132px;
+
+  &.urgent {
+    --ring-color: var(--mat-sys-error);
+
+    .seconds {
+      animation: tick 1s ease-in-out infinite;
+    }
+  }
+
+  &.done {
+    --ring-color: var(--mat-sys-primary);
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    transform: rotate(-90deg);
+  }
+
+  circle {
+    fill: none;
+    stroke-width: 8;
+  }
+
+  .track {
+    stroke: var(--mat-sys-surface-container-highest);
+  }
+
+  .progress {
+    stroke: var(--ring-color);
+    stroke-linecap: round;
+    transition:
+      stroke-dashoffset 250ms linear,
+      stroke var(--motion-base) var(--ease-standard);
+  }
+}
+
+.seconds {
+  font-size: 44px;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
+  color: var(--ring-color);
+  transition: color var(--motion-base) var(--ease-standard);
+
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+  }
+}
+
+@keyframes tick {
+  50% {
+    transform: scale(1.12);
+  }
 }
 
 .note {
-  margin: 16px 0 0;
-  text-align: center;
+  margin: 0;
   color: var(--mat-sys-on-surface-variant);
+}
+
+// ---------- Actions ----------
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.accept {
+  height: 52px;
+  font-size: 16px;
 }

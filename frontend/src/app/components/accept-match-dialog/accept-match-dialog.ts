@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { interval } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatIconModule } from '@angular/material/icon';
 import { CurrentMatch } from '../../models/match.models';
 import { MatchService } from '../../services/match.service';
 import { getErrorMessages } from '../../utils/api-error';
@@ -15,7 +15,7 @@ const ACCEPT_WINDOW_SECONDS = 20;
 
 @Component({
   selector: 'app-accept-match-dialog',
-  imports: [MatButtonModule, MatDialogModule, MatProgressBarModule],
+  imports: [MatButtonModule, MatDialogModule, MatIconModule],
   templateUrl: './accept-match-dialog.html',
   styleUrl: './accept-match-dialog.scss',
 })
@@ -38,6 +38,10 @@ export class AcceptMatchDialog {
   protected readonly progress = computed(() =>
     Math.min(100, (this.secondsLeft() / ACCEPT_WINDOW_SECONDS) * 100),
   );
+  /** Circumference of the countdown ring (r = 52). */
+  protected readonly ringLength = 2 * Math.PI * 52;
+  protected readonly ringOffset = computed(() => this.ringLength * (1 - this.progress() / 100));
+  protected readonly urgent = computed(() => this.secondsLeft() <= 5);
 
   protected readonly accepted = signal(false);
   protected readonly busy = signal(false);

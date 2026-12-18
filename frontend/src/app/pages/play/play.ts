@@ -4,8 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { interval } from 'rxjs';
 import { MatButtonModule } from '@angular/material/button';
-import { MatButtonToggleModule } from '@angular/material/button-toggle';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatIconModule } from '@angular/material/icon';
 import { GameMode } from '../../models/common.models';
 import { QueueStatus } from '../../models/queue.models';
 import { MatchPanel } from '../../components/match-panel/match-panel';
@@ -19,13 +18,27 @@ import { gameModeLabel } from '../../utils/game-mode';
 import { MatDialog } from '@angular/material/dialog';
 import { ReportPlayerDialog } from '../../components/report-player-dialog/report-player-dialog';
 import { Skeleton } from '../../components/skeleton/skeleton';
+import { CountUp } from '../../components/count-up/count-up';
+
+interface ModeInfo {
+  icon: string;
+  title: string;
+  text: string;
+}
+
+const MODE_INFO: Record<GameMode, ModeInfo> = {
+  OneVsOne: { icon: 'person', title: 'Duel', text: 'Just you against one opponent.' },
+  FiveVsFive: { icon: 'groups', title: 'Team', text: 'Two balanced teams of five.' },
+};
 
 @Component({
   selector: 'app-play',
-  imports: [RouterLink, MatButtonModule, MatButtonToggleModule, MatProgressBarModule, MatchPanel, Skeleton],
+  imports: [RouterLink, MatButtonModule, MatIconModule, MatchPanel, Skeleton, CountUp],
   templateUrl: './play.html',
   styleUrl: './play.scss',
 })
+
+
 export class Play {
   private readonly queueService = inject(QueueService);
   private readonly realtime = inject(RealtimeService);
@@ -35,6 +48,7 @@ export class Play {
 
   protected readonly modes: GameMode[] = ['OneVsOne', 'FiveVsFive'];
   protected readonly gameModeLabel = gameModeLabel;
+  protected readonly modeInfo = MODE_INFO;
 
   protected readonly selectedMode = signal<GameMode>('OneVsOne');
   protected readonly status = signal<QueueStatus | null>(null);

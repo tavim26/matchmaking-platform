@@ -1,10 +1,36 @@
-<h2 mat-dialog-title>Match found</h2>
+<div class="dialog" animate.enter="scale-in">
+  <div class="header">
+    <span class="found-icon" aria-hidden="true"><mat-icon>sports_esports</mat-icon></span>
+    <h2 class="title">Match found!</h2>
+    <p class="summary">{{ modeLabel }} &middot; {{ playerCount }} players</p>
+  </div>
 
-<mat-dialog-content>
-  <p class="summary">{{ modeLabel }} &middot; {{ playerCount }} players</p>
-
-  <div class="countdown">{{ secondsLeft() }}</div>
-  <mat-progress-bar mode="determinate" [value]="progress()" />
+  <div
+    class="countdown"
+    [class.urgent]="urgent()"
+    [class.done]="accepted()"
+    role="timer"
+    [attr.aria-label]="secondsLeft() + ' seconds left to accept'"
+  >
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <circle class="track" cx="60" cy="60" r="52" />
+      <circle
+        class="progress"
+        cx="60"
+        cy="60"
+        r="52"
+        [attr.stroke-dasharray]="ringLength"
+        [attr.stroke-dashoffset]="ringOffset()"
+      />
+    </svg>
+    <span class="seconds">
+      @if (accepted()) {
+        <mat-icon>check</mat-icon>
+      } @else {
+        {{ secondsLeft() }}
+      }
+    </span>
+  </div>
 
   @if (accepted()) {
     <p class="note">Accepted. Waiting for the other players...</p>
@@ -15,11 +41,18 @@
   @for (message of errors(); track message) {
     <p class="form-message error">{{ message }}</p>
   }
-</mat-dialog-content>
 
-@if (!accepted() && secondsLeft() > 0) {
-  <mat-dialog-actions align="end">
-    <button mat-button [disabled]="busy()" (click)="decline()">Decline</button>
-    <button mat-flat-button [disabled]="busy()" (click)="accept()">Accept</button>
-  </mat-dialog-actions>
-}
+  @if (!accepted() && secondsLeft() > 0) {
+    <div class="actions">
+      <button mat-flat-button class="accept" [disabled]="busy()" (click)="accept()">
+        @if (busy()) {
+          <span class="btn-spinner" aria-hidden="true"></span>
+        } @else {
+          <mat-icon>check</mat-icon>
+        }
+        Accept
+      </button>
+      <button mat-button [disabled]="busy()" (click)="decline()">Decline</button>
+    </div>
+  }
+</div>
