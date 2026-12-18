@@ -12,3 +12,41 @@
 .surface-card--padded {
   padding: var(--space-6);
 }
+
+// Soft colored glow behind hero sections (Home, Login, Register).
+// Put it as the first child of a `position: relative` container.
+.glow-backdrop {
+  position: absolute;
+  inset: -80px 0 auto;
+  z-index: -1;
+  height: 640px;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 18% 35%,
+      color-mix(in srgb, var(--mat-sys-primary-container) 80%, transparent) 0,
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 85% 20%,
+      color-mix(in srgb, var(--mat-sys-tertiary-container) 55%, transparent) 0,
+      transparent 28%
+    );
+  filter: blur(48px);
+  opacity: 0.9;
+  animation: glow-drift 16s ease-in-out infinite alternate;
+}
+
+@keyframes glow-drift {
+  to {
+    transform: translate3d(0, 24px, 0) scale(1.05);
+  }
+}
+
+// Text filled with the brand gradient
+.gradient-text {
+  background: linear-gradient(120deg, var(--mat-sys-primary), var(--mat-sys-tertiary));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

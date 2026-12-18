@@ -1,13 +1,54 @@
-<section class="page hero">
-  <h1 class="hero-title">Find a fair match.<br />Climb the ranking.</h1>
-  <p class="hero-text">
-    Join the queue, get matched with players of similar rating and track your progress season after
-    season.
-  </p>
-  <div class="hero-actions">
-    @if (!session.isAdmin()) {
-      <a mat-flat-button routerLink="/play">Play now</a>
-    }
-    <a mat-stroked-button routerLink="/leaderboard">View leaderboard</a>
-  </div>
-</section>
+<div class="home">
+  <div class="glow-backdrop" aria-hidden="true"></div>
+
+  <section class="page page--wide hero">
+    <span class="eyebrow" animate.enter="slide-up" style="--i: 0">
+      <mat-icon>sports_esports</mat-icon>
+      Ranked matchmaking · 1v1 and 5v5
+    </span>
+
+    <h1 class="hero-title" animate.enter="slide-up" style="--i: 1">
+      Find a <span class="gradient-text">fair match</span>.<br />
+      Climb the ranking.
+    </h1>
+
+    <p class="hero-text" animate.enter="slide-up" style="--i: 2">
+      Join the queue, get matched with players of similar rating and track your progress season
+      after season.
+    </p>
+
+    <div class="hero-actions" animate.enter="slide-up" style="--i: 3">
+      @if (session.isAdmin()) {
+        <a mat-flat-button routerLink="/admin">
+          <mat-icon>admin_panel_settings</mat-icon>
+          Admin panel
+        </a>
+        <a mat-stroked-button routerLink="/leaderboard">View leaderboard</a>
+      } @else if (session.user(); as user) {
+        <a mat-flat-button routerLink="/play">
+          <mat-icon>play_arrow</mat-icon>
+          Play now
+        </a>
+        <a mat-stroked-button [routerLink]="['/players', user.username]">My profile</a>
+      } @else {
+        <a mat-flat-button routerLink="/register">
+          Create free account
+          <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+        </a>
+        <a mat-stroked-button routerLink="/leaderboard">View leaderboard</a>
+      }
+    </div>
+
+    <div class="features">
+      @for (feature of features; track feature.title) {
+        <article class="feature surface-card" animate.enter="slide-up" [style.--i]="$index + 4">
+          <span class="feature-icon" aria-hidden="true">
+            <mat-icon>{{ feature.icon }}</mat-icon>
+          </span>
+          <h2 class="feature-title">{{ feature.title }}</h2>
+          <p class="feature-text">{{ feature.text }}</p>
+        </article>
+      }
+    </div>
+  </section>
+</div>
